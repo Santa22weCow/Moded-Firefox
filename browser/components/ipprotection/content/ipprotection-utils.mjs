@@ -4,6 +4,18 @@
 
 import { BANDWIDTH } from "chrome://browser/content/ipprotection/ipprotection-constants.mjs";
 
+/**
+ * Whether this build has a VPN service to connect to. Builds without a
+ * Guardian (VPN backend) endpoint configured cannot connect at all.
+ *
+ * @returns {boolean}
+ */
+export function isVPNServiceConfigured() {
+  return !!Services.prefs
+    .getStringPref("browser.ipProtection.guardian.endpoint", "")
+    .trim();
+}
+
 const countryDisplayNames = new Intl.DisplayNames(undefined, {
   type: "region",
 });

@@ -16,6 +16,8 @@ const { AddonSettings } = ChromeUtils.importESModule(
 
 const lazy = {};
 ChromeUtils.defineESModuleGetters(lazy, {
+  ChromeExtensionImporter:
+    "resource://gre/modules/addons/ChromeExtensionImporter.sys.mjs",
   AddonRepository: "resource://gre/modules/addons/AddonRepository.sys.mjs",
   AbuseReporter: "resource://gre/modules/AbuseReporter.sys.mjs",
   AppConstants: "resource://gre/modules/AppConstants.sys.mjs",
@@ -344,7 +346,7 @@ export async function installAddonsFromFilePicker() {
     nsIFilePicker.modeOpenMultiple
   );
   try {
-    fp.appendFilter(filterName.value, "*.xpi;*.jar;*.zip");
+    fp.appendFilter(filterName.value, "*.xpi;*.jar;*.zip;*.crx");
     fp.appendFilters(nsIFilePicker.filterAll);
   } catch (e) {}
 
@@ -362,6 +364,17 @@ export async function installAddonsFromFilePicker() {
       let browser = getBrowserElement();
       let installs = [];
       for (let file of fp.files) {
+        if (file.leafName.toLowerCase().endsWith(".crx")) {
+          installs.push(
+            await installChromeExtension(() =>
+              lazy.ChromeExtensionImporter.installCrxFile(file, {
+                browser,
+                installingURI: document.documentURIObject,
+              })
+            )
+          );
+          continue;
+        }
         let install = await AddonManager.getInstallForFile(
           file,
           null,
@@ -381,6 +394,47 @@ export async function installAddonsFromFilePicker() {
       resolve(installs);
     });
   });
+}
+
+/**
+ * Runs a Chrome extension install, reporting failures (bad signature,
+ * unsupported package, download errors) to the user.
+ *
+ * @param {function(): Promise<AddonInstall|null>} start
+ * @returns {Promise<AddonInstall|null>}
+ */
+export async function installChromeExtension(start) {
+  try {
+    return await start();
+  } catch (ex) {
+    console.error("Chrome extension install failed", ex);
+    let [title, message] = await document.l10n.formatValues([
+      "chrome-extension-install-failed-title",
+      {
+        id: "chrome-extension-install-failed-message",
+        args: { reason: ex.message },
+      },
+    ]);
+    Services.prompt.alert(window, title, message);
+    return null;
+  }
+}
+
+export async function installFromChromeWebStorePrompt() {
+  let [title, text] = await document.l10n.formatValues([
+    "chrome-extension-cws-dialog-title",
+    "chrome-extension-cws-dialog-text",
+  ]);
+  let value = { value: "" };
+  if (!Services.prompt.prompt(window, title, text, value, null, {})) {
+    return null;
+  }
+  return installChromeExtension(() =>
+    lazy.ChromeExtensionImporter.installFromChromeWebStore(value.value, {
+      browser: getBrowserElement(),
+      installingURI: document.documentURIObject,
+    })
+  );
 }
 
 export function shouldSkipAnimations() {

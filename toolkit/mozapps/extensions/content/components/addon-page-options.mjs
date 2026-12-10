@@ -7,6 +7,7 @@ import {
   AddonManagerListenerHandler,
   checkForUpdates,
   installAddonsFromFilePicker,
+  installFromChromeWebStorePrompt,
 } from "../aboutaddons-utils.mjs";
 import { gViewController } from "../view-controller.mjs";
 
@@ -49,6 +50,11 @@ class AddonPageOptions extends AboutAddonsHTMLElement {
           <panel-item
             action="install-from-file"
             data-l10n-id="addon-install-from-file"
+            data-l10n-attrs="accesskey"
+          ></panel-item>
+          <panel-item
+            action="install-from-chrome-web-store"
+            data-l10n-id="addon-install-from-chrome-web-store"
             data-l10n-attrs="accesskey"
           ></panel-item>
           <panel-item
@@ -149,6 +155,11 @@ class AddonPageOptions extends AboutAddonsHTMLElement {
       case "install-from-file":
         if (lazy.XPINSTALL_ENABLED) {
           installAddonsFromFilePicker();
+        }
+        break;
+      case "install-from-chrome-web-store":
+        if (lazy.XPINSTALL_ENABLED) {
+          installFromChromeWebStorePrompt();
         }
         break;
       case "debug-addons":

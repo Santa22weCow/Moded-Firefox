@@ -174,6 +174,7 @@ export class SearchSettings {
    */
   async get(origin = "") {
     this.lastGetCorrupt = false;
+    this.lastGetWasNewProfile = false;
 
     let json;
     await this._ensurePendingWritesCompleted(origin);
@@ -187,6 +188,7 @@ export class SearchSettings {
     } catch (ex) {
       if (DOMException.isInstance(ex) && ex.name === "NotFoundError") {
         lazy.logConsole.debug("get: No settings file exists, new profile?", ex);
+        this.lastGetWasNewProfile = true;
         return this.#resetSettings(false);
       }
       lazy.logConsole.error("get: Settings file empty or corrupt.", ex);

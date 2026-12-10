@@ -21,12 +21,17 @@ ChromeUtils.defineESModuleGetters(lazy, {
     "moz-src:///toolkit/components/ipprotection/IPPProxyManager.sys.mjs",
   IPProtectionService:
     "moz-src:///toolkit/components/ipprotection/IPProtectionService.sys.mjs",
+  IPProtectionStates:
+    "moz-src:///toolkit/components/ipprotection/IPProtectionService.sys.mjs",
   IPPProxyStates:
     "moz-src:///toolkit/components/ipprotection/IPPProxyManager.sys.mjs",
   ERRORS: "moz-src:///toolkit/components/ipprotection/IPPProxyManager.sys.mjs",
 });
 
-import { getSitePrincipal } from "chrome://browser/content/ipprotection/ipprotection-utils.mjs";
+import {
+  getSitePrincipal,
+  isVPNServiceConfigured,
+} from "chrome://browser/content/ipprotection/ipprotection-utils.mjs";
 
 XPCOMUtils.defineLazyPreferenceGetter(
   lazy,
@@ -74,6 +79,7 @@ export class IPProtectionToolbarButton {
   // (bug 2034698). The default "off" state is the base .toolbarbutton-icon.
   static ICON_LAYER_STATES = [
     "on",
+    "connecting",
     "network-error",
     "error",
     "excluded",
@@ -341,6 +347,10 @@ export class IPProtectionToolbarButton {
     this.updateIconStatus(toolbaritem, {
       isActive,
       isProxyActive,
+      isConnecting: isProxyActivating,
+      isServiceReady:
+        isVPNServiceConfigured() &&
+        lazy.IPProtectionService.state === lazy.IPProtectionStates.READY,
       isError,
       isNetworkError,
       isExcluded,
@@ -486,6 +496,8 @@ export class IPProtectionToolbarButton {
       isIncluded: false,
       isPaused: false,
       isNetworkError: false,
+      isConnecting: false,
+      isServiceReady: true,
     }
   ) {
     if (!toolbaritem) {
@@ -503,12 +515,31 @@ export class IPProtectionToolbarButton {
       status.isProxyActive &&
       this.isInclusionsFeatureEnabled;
     let isPaused = status.isPaused;
-    let l10nId =
-      isError || isNetworkError
-        ? "ipprotection-button-error"
-        : "ipprotection-button";
+    let isConnecting = !!status.isConnecting && !isError && !isNetworkError;
+
+    let l10nId;
+    if (status.isServiceReady === false) {
+      l10nId = "ipprotection-button-status-not-set-up";
+    } else if (isNetworkError) {
+      l10nId = "ipprotection-button-status-network-error";
+    } else if (isError) {
+      l10nId = "ipprotection-button-status-error";
+    } else if (isPaused) {
+      l10nId = "ipprotection-button-status-paused";
+    } else if (isConnecting) {
+      l10nId = "ipprotection-button-status-connecting";
+    } else if (isExcluded && isActive) {
+      l10nId = "ipprotection-button-status-excluded";
+    } else if (isIncluded && !isActive) {
+      l10nId = "ipprotection-button-status-included";
+    } else if (isActive) {
+      l10nId = "ipprotection-button-status-connected";
+    } else {
+      l10nId = "ipprotection-button-status-disconnected";
+    }
 
     toolbaritem.classList.remove(
+      "ipprotection-connecting",
       "ipprotection-on",
       "ipprotection-network-error",
       "ipprotection-error",
@@ -523,6 +554,8 @@ export class IPProtectionToolbarButton {
       toolbaritem.classList.add("ipprotection-error");
     } else if (isPaused) {
       toolbaritem.classList.add("ipprotection-paused");
+    } else if (isConnecting) {
+      toolbaritem.classList.add("ipprotection-connecting");
     } else if (isExcluded && isActive) {
       toolbaritem.classList.add("ipprotection-excluded");
     } else if (isIncluded && !isActive) {

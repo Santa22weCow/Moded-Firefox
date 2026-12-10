@@ -54,7 +54,10 @@ import {
   LINKS,
   SIGNIN_DATA,
 } from "chrome://browser/content/ipprotection/ipprotection-constants.mjs";
-import { getSitePrincipal } from "chrome://browser/content/ipprotection/ipprotection-utils.mjs";
+import {
+  getSitePrincipal,
+  isVPNServiceConfigured,
+} from "chrome://browser/content/ipprotection/ipprotection-utils.mjs";
 
 const BANDWIDTH_THRESHOLD_PREF = "browser.ipProtection.bandwidthThreshold";
 const BANDWIDTH_WARNING_DISMISSED_PREF =
@@ -472,6 +475,7 @@ export class IPProtectionPanel {
     this.handlePrefChange = this.#handlePrefChange.bind(this);
 
     this.state = {
+      serviceNotConfigured: !isVPNServiceConfigured(),
       unauthenticated:
         lazy.IPProtectionService.state ===
         lazy.IPProtectionStates.UNAUTHENTICATED,
@@ -779,6 +783,7 @@ export class IPProtectionPanel {
     }
 
     this.setState({
+      serviceNotConfigured: !isVPNServiceConfigured(),
       isPremium,
       isDefaultBrowser,
       canSetDefaultBrowser: this.canSetDefaultBrowser(),
@@ -1593,6 +1598,7 @@ export class IPProtectionPanel {
       const paused = lazy.IPPProxyManager.state === lazy.IPPProxyStates.PAUSED;
 
       this.setState({
+        serviceNotConfigured: !isVPNServiceConfigured(),
         unauthenticated:
           lazy.IPProtectionService.state ===
           lazy.IPProtectionStates.UNAUTHENTICATED,

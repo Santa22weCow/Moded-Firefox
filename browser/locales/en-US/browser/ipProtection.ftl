@@ -12,6 +12,37 @@ ipprotection-button-error =
   .label = Turn VPN on
   .tooltiptext = Turn VPN on
 
+## Compact shield toolbar button. The label is used as the accessible name and
+## in the overflow menu; the tooltip shows the current VPN connection status.
+
+ipprotection-button-status-connected =
+  .label = VPN: Connected
+  .tooltiptext = VPN: Connected
+ipprotection-button-status-disconnected =
+  .label = VPN: Disconnected
+  .tooltiptext = VPN: Disconnected
+ipprotection-button-status-connecting =
+  .label = VPN: Connecting…
+  .tooltiptext = VPN: Connecting…
+ipprotection-button-status-paused =
+  .label = VPN: Paused
+  .tooltiptext = VPN: Paused
+ipprotection-button-status-error =
+  .label = VPN: Disconnected (error) — turn VPN on
+  .tooltiptext = VPN: Disconnected (error) — turn VPN on
+ipprotection-button-status-network-error =
+  .label = VPN: Disconnected (network unavailable)
+  .tooltiptext = VPN: Disconnected (network unavailable)
+ipprotection-button-status-excluded =
+  .label = VPN: Connected, off for this site
+  .tooltiptext = VPN: Connected, off for this site
+ipprotection-button-status-included =
+  .label = VPN: Connected for this site
+  .tooltiptext = VPN: Connected for this site
+ipprotection-button-status-not-set-up =
+  .label = VPN: Not set up
+  .tooltiptext = VPN: Not set up
+
 ##
 
 # The word "Beta" is intended to be uppercase in the experiment label.
@@ -22,6 +53,11 @@ ipprotection-help-button =
   .tooltiptext = Open VPN support page
 
 ipprotection-title = VPN
+
+# Shown in the VPN panel when this build has no VPN service to connect to.
+ipprotection-status-service-not-configured =
+  .heading = VPN status: Not set up
+  .message = No VPN service is configured in this build, so the VPN can’t connect.
 
 ## Callout shown when the user opens a private browsing window
 

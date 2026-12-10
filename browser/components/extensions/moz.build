@@ -12,6 +12,7 @@ EXTRA_COMPONENTS += [
 ]
 
 EXTRA_JS_MODULES += [
+    "ChromeWebStoreIntegration.sys.mjs",
     "ExtensionBrowsingData.sys.mjs",
     "ExtensionControlledPopup.sys.mjs",
     "ExtensionPopups.sys.mjs",

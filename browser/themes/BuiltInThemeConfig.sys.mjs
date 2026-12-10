@@ -44,4 +44,32 @@ export const BuiltInThemeConfig = new Map([
       path: "resource://builtin-themes/alpenglow/",
     },
   ],
+  [
+    "firefox-oled-black@mozilla.org",
+    {
+      version: "1.0.0",
+      path: "resource://builtin-themes/oled-black/",
+    },
+  ],
+  [
+    "firefox-midnight-blue@mozilla.org",
+    {
+      version: "1.0.0",
+      path: "resource://builtin-themes/midnight-blue/",
+    },
+  ],
+  [
+    "firefox-forest@mozilla.org",
+    {
+      version: "1.0.0",
+      path: "resource://builtin-themes/forest/",
+    },
+  ],
+  [
+    "firefox-pastel@mozilla.org",
+    {
+      version: "1.0.0",
+      path: "resource://builtin-themes/pastel/",
+    },
+  ],
 ]);

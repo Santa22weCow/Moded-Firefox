@@ -145,6 +145,18 @@ document.addEventListener(
         case "context_bookmarkTab":
           PlacesCommandHook.bookmarkTabs([TabContextMenu.contextTab]);
           break;
+        case "context_renameTab":
+          TabContextMenu.renameTab();
+          break;
+        case "context_resetTabTitle":
+          gBrowser.setCustomTabLabel(TabContextMenu.contextTab, null);
+          break;
+        case "context_uploadTabIcon":
+          TabContextMenu.uploadTabIcon();
+          break;
+        case "context_resetTabIcon":
+          gBrowser.setCustomTabIcon(TabContextMenu.contextTab, null);
+          break;
         case "context_addNote":
         case "context_editNote":
           gBrowser.tabNoteMenu.openPanel(TabContextMenu.contextTab, {

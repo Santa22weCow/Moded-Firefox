@@ -931,6 +931,29 @@ void Element::ScrollIntoView(const ScrollIntoViewOptions& aOptions) {
       AxisScrollParams(inline_, WhenToScroll::Always), scrollFlags);
 }
 
+void Element::ScrollIntoViewIfNeeded(bool aCenterIfNeeded) {
+  Document* document = GetComposedDoc();
+  if (!document) {
+    return;
+  }
+
+  RefPtr<PresShell> presShell = document->GetPresShell();
+  if (!presShell) {
+    return;
+  }
+
+  const WhereToScroll where = aCenterIfNeeded
+                                  ? WhereToScroll(WhereToScroll::Center)
+                                  : WhereToScroll(WhereToScroll::Nearest);
+  const ScrollFlags scrollFlags = ScrollFlags::ScrollOverflowHidden |
+                                  ScrollFlags::TriggeredByScript |
+                                  ScrollFlags::ScrollSmoothAuto;
+
+  presShell->ScrollContentIntoView(
+      this, AxisScrollParams(where, WhenToScroll::IfNotFullyVisible),
+      AxisScrollParams(where, WhenToScroll::IfNotFullyVisible), scrollFlags);
+}
+
 void Element::ScrollTo(double aXScroll, double aYScroll) {
   ScrollToOptions options;
   options.mLeft.Construct(aXScroll);

@@ -30,6 +30,8 @@ import {
 const lazy = {};
 
 ChromeUtils.defineESModuleGetters(lazy, {
+  ChromeExtensionImporter:
+    "resource://gre/modules/addons/ChromeExtensionImporter.sys.mjs",
   AddonRepository: "resource://gre/modules/addons/AddonRepository.sys.mjs",
   AddonSettings: "resource://gre/modules/addons/AddonSettings.sys.mjs",
   CertUtils: "resource://gre/modules/CertUtils.sys.mjs",
@@ -247,7 +249,21 @@ class Package {
       root = Ci.nsIX509CertDB.AddonsStageRoot;
     }
 
-    return this.verifySignedStateForRoot(addonId, root);
+    let result = await this.verifySignedStateForRoot(addonId, root);
+
+    // Accept a converted Chrome extension only if it is byte-for-byte the
+    // package produced after verifying its CRX3 signatures.
+    if (
+      addonType == "extension" &&
+      result.signedState == AddonManager.SIGNEDSTATE_MISSING &&
+      (await lazy.ChromeExtensionImporter.isTrustedConvertedExtension(
+        addonId,
+        this.file
+      ))
+    ) {
+      return { signedState: AddonManager.SIGNEDSTATE_SIGNED, cert: null };
+    }
+    return result;
   }
 
   flushCache() {}

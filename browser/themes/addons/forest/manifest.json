@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-forest@mozilla.org"
+    }
+  },
+  "name": "Forest",
+  "description": "Calm deep greens inspired by the woods.",
+  "author": "Mozilla",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "colors": {
+      "frame": "#14261B",
+      "frame_inactive": "#182C20",
+      "tab_background_text": "#B3D1BB",
+      "tab_text": "#E4F2E7",
+      "tab_selected": "#284A36",
+      "tab_line": "#7BD88F",
+      "tab_loading": "#7BD88F",
+      "toolbar": "#1D3527",
+      "toolbar_text": "#E4F2E7",
+      "icons": "#E4F2E7",
+      "icons_attention": "#7BD88F",
+      "bookmark_text": "#E4F2E7",
+      "toolbar_top_separator": "#33573F",
+      "toolbar_bottom_separator": "#33573F",
+      "toolbar_vertical_separator": "#33573F",
+      "toolbar_field": "#142A1D",
+      "toolbar_field_text": "#E4F2E7",
+      "toolbar_field_border": "#33573F",
+      "toolbar_field_focus": "#10231A",
+      "toolbar_field_text_focus": "#E4F2E7",
+      "toolbar_field_border_focus": "#7BD88F",
+      "toolbar_field_highlight": "#7BD88F",
+      "popup": "#1D3527",
+      "popup_text": "#E4F2E7",
+      "popup_border": "#33573F",
+      "popup_highlight": "#7BD88F",
+      "popup_highlight_text": "#14261B",
+      "sidebar": "#182D21",
+      "sidebar_text": "#E4F2E7",
+      "sidebar_border": "#33573F",
+      "sidebar_highlight": "#7BD88F",
+      "ntp_background": "#14261B",
+      "ntp_text": "#E4F2E7",
+      "button_background_hover": "rgba(255,255,255,.10)",
+      "button_background_active": "rgba(255,255,255,.18)"
+    },
+    "properties": {
+      "color_scheme": "dark",
+      "content_color_scheme": "auto"
+    }
+  }
+}

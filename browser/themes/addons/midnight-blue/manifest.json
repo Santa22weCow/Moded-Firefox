@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-midnight-blue@mozilla.org"
+    }
+  },
+  "name": "Midnight Blue",
+  "description": "A deep navy theme for late-night browsing.",
+  "author": "Mozilla",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "colors": {
+      "frame": "#0B1530",
+      "frame_inactive": "#0E1A38",
+      "tab_background_text": "#AFC0EE",
+      "tab_text": "#E3EAFF",
+      "tab_selected": "#1C2F60",
+      "tab_line": "#6FA8FF",
+      "tab_loading": "#6FA8FF",
+      "toolbar": "#13224A",
+      "toolbar_text": "#E3EAFF",
+      "icons": "#E3EAFF",
+      "icons_attention": "#6FA8FF",
+      "bookmark_text": "#E3EAFF",
+      "toolbar_top_separator": "#2A3E73",
+      "toolbar_bottom_separator": "#2A3E73",
+      "toolbar_vertical_separator": "#2A3E73",
+      "toolbar_field": "#0B1530",
+      "toolbar_field_text": "#E3EAFF",
+      "toolbar_field_border": "#2A3E73",
+      "toolbar_field_focus": "#0A1228",
+      "toolbar_field_text_focus": "#E3EAFF",
+      "toolbar_field_border_focus": "#6FA8FF",
+      "toolbar_field_highlight": "#6FA8FF",
+      "popup": "#13224A",
+      "popup_text": "#E3EAFF",
+      "popup_border": "#2A3E73",
+      "popup_highlight": "#6FA8FF",
+      "popup_highlight_text": "#0B1530",
+      "sidebar": "#0F1C3E",
+      "sidebar_text": "#E3EAFF",
+      "sidebar_border": "#2A3E73",
+      "sidebar_highlight": "#6FA8FF",
+      "ntp_background": "#0B1530",
+      "ntp_text": "#E3EAFF",
+      "button_background_hover": "rgba(255,255,255,.10)",
+      "button_background_active": "rgba(255,255,255,.18)"
+    },
+    "properties": {
+      "color_scheme": "dark",
+      "content_color_scheme": "auto"
+    }
+  }
+}

@@ -531,6 +531,10 @@ toolbar .toolbarbutton-1 {
       fill: var(--icon-color-success);
     }
 
+    &.ipprotection-connecting {
+      list-style-image: url("chrome://browser/content/ipprotection/assets/states/ipprotection-loading.svg");
+    }
+
     &.ipprotection-network-error {
       list-style-image: url("chrome://global/skin/icons/info-filled.svg");
       fill: var(--icon-color-information);
@@ -567,7 +571,8 @@ toolbar .toolbarbutton-1 {
   &:not([overflowedItem="true"], [cui-areatype="panel"]) {
     .ipprotection-icon-stack .toolbarbutton-icon-image,
     .ipprotection-icon-layer {
-      width: var(--size-image-small);
+      width: var(--icon-size);
+      height: var(--icon-size);
     }
 
     .ipprotection-icon-layer {
@@ -578,6 +583,10 @@ toolbar .toolbarbutton-1 {
     .ipprotection-icon-layer[data-state="on"] {
       list-style-image: url("chrome://browser/content/ipprotection/assets/toolbaricons/ipprotection-on.svg");
       stroke: var(--icon-color-success);
+    }
+    .ipprotection-icon-layer[data-state="connecting"] {
+      list-style-image: url("chrome://browser/content/ipprotection/assets/toolbaricons/ipprotection-connecting.svg");
+      stroke: var(--icon-color-information);
     }
     .ipprotection-icon-layer[data-state="network-error"] {
       list-style-image: url("chrome://browser/content/ipprotection/assets/toolbaricons/ipprotection-info.svg");
@@ -602,6 +611,7 @@ toolbar .toolbarbutton-1 {
 
     /* Icon Active State */
     &.ipprotection-on .ipprotection-icon-layer[data-state="on"],
+    &.ipprotection-connecting .ipprotection-icon-layer[data-state="connecting"],
     &.ipprotection-network-error .ipprotection-icon-layer[data-state="network-error"],
     &.ipprotection-error .ipprotection-icon-layer[data-state="error"],
     &.ipprotection-excluded .ipprotection-icon-layer[data-state="excluded"],
@@ -624,7 +634,15 @@ toolbar .toolbarbutton-1 {
     }
 
     /* Icon Inactive State */
-    &:is(.ipprotection-on, .ipprotection-network-error, .ipprotection-error, .ipprotection-excluded, .ipprotection-included, .ipprotection-paused)
+    &:is(
+        .ipprotection-on,
+        .ipprotection-connecting,
+        .ipprotection-network-error,
+        .ipprotection-error,
+        .ipprotection-excluded,
+        .ipprotection-included,
+        .ipprotection-paused
+      )
       .toolbarbutton-icon {
       opacity: 0;
     }

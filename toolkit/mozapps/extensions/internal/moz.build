@@ -6,6 +6,7 @@ EXTRA_JS_MODULES.addons += [
     "AddonRepository.sys.mjs",
     "AddonSettings.sys.mjs",
     "AddonUpdateChecker.sys.mjs",
+    "ChromeExtensionImporter.sys.mjs",
     "crypto-utils.sys.mjs",
     "ProductAddonChecker.sys.mjs",
     "siteperms-addon-utils.sys.mjs",

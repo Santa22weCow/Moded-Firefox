@@ -1,0 +1,58 @@
+{
+  "manifest_version": 2,
+  "browser_specific_settings": {
+    "gecko": {
+      "id": "firefox-oled-black@mozilla.org"
+    }
+  },
+  "name": "OLED Black",
+  "description": "A true-black theme that saves power on OLED displays.",
+  "author": "Mozilla",
+  "version": "1.0.0",
+  "icons": {
+    "32": "icon.svg"
+  },
+  "theme": {
+    "colors": {
+      "frame": "#000000",
+      "frame_inactive": "#000000",
+      "tab_background_text": "#BDBDBD",
+      "tab_text": "#E8E8E8",
+      "tab_selected": "#141414",
+      "tab_line": "#7C7CFF",
+      "tab_loading": "#7C7CFF",
+      "toolbar": "#000000",
+      "toolbar_text": "#E8E8E8",
+      "icons": "#E8E8E8",
+      "icons_attention": "#7C7CFF",
+      "bookmark_text": "#E8E8E8",
+      "toolbar_top_separator": "#262626",
+      "toolbar_bottom_separator": "#262626",
+      "toolbar_vertical_separator": "#262626",
+      "toolbar_field": "#0D0D0D",
+      "toolbar_field_text": "#F0F0F0",
+      "toolbar_field_border": "#262626",
+      "toolbar_field_focus": "#000000",
+      "toolbar_field_text_focus": "#F0F0F0",
+      "toolbar_field_border_focus": "#7C7CFF",
+      "toolbar_field_highlight": "#7C7CFF",
+      "popup": "#0A0A0A",
+      "popup_text": "#E8E8E8",
+      "popup_border": "#262626",
+      "popup_highlight": "#7C7CFF",
+      "popup_highlight_text": "#000000",
+      "sidebar": "#000000",
+      "sidebar_text": "#E8E8E8",
+      "sidebar_border": "#262626",
+      "sidebar_highlight": "#7C7CFF",
+      "ntp_background": "#000000",
+      "ntp_text": "#E8E8E8",
+      "button_background_hover": "rgba(255,255,255,.10)",
+      "button_background_active": "rgba(255,255,255,.18)"
+    },
+    "properties": {
+      "color_scheme": "dark",
+      "content_color_scheme": "auto"
+    }
+  }
+}

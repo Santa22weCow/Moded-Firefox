@@ -1670,6 +1670,7 @@ export const SearchService = new (class SearchService {
       initSection = "LoadEngines";
       this.#maybeThrowErrorInTest(initSection);
       await this.#loadEngines(settings, refinedConfig);
+      this.#maybeApplyNewProfileDefault();
     } catch (ex) {
       if (ex.message.startsWith("Addon manager")) {
         if (
@@ -1731,6 +1732,39 @@ export const SearchService = new (class SearchService {
 
     lazy.logConsole.debug("Completed #init");
     this.#doPostInitWork();
+  }
+
+  /**
+   * On a brand-new profile (no search settings file existed), selects the
+   * engine named by the "browser.search.newProfileDefaultEngine" pref as the
+   * default. It is stored like a user choice, so it can be changed in
+   * Settings, and existing profiles (which already have a settings file) keep
+   * whatever default they had. Enterprise policies still apply afterwards.
+   */
+  #maybeApplyNewProfileDefault() {
+    if (!this._settings.lastGetWasNewProfile) {
+      return;
+    }
+    let wanted = Services.prefs
+      .getStringPref("browser.search.newProfileDefaultEngine", "")
+      .trim()
+      .toLowerCase();
+    if (!wanted) {
+      return;
+    }
+    let engine = [...this._engines.values()].find(
+      e =>
+        !e.hidden &&
+        (e.id?.toLowerCase() == wanted || e.name.toLowerCase() == wanted)
+    );
+    if (!engine) {
+      lazy.logConsole.warn(
+        `New profile default engine "${wanted}" is not available here.`
+      );
+      return;
+    }
+    lazy.logConsole.debug("Applying new profile default engine", engine.name);
+    this.#setEngineDefault(false, engine, this.CHANGE_REASON.UNKNOWN);
   }
 
   /**

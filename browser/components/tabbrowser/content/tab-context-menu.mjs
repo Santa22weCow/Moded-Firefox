@@ -138,6 +138,9 @@ export const TabContextMenu = {
           items: [
             ["#context_bookmarkSelectedTabs", "#context_bookmarkTab"],
             ["#context_addNote", "#context_editNote"],
+            "#context_renameTab",
+            "#context_resetTabTitle",
+            "#context_changeTabIcon",
             "#context_moveTabOptions",
             { selector: ".share-tab-url-item", optional: true },
             "#context_reopenInContainer",
@@ -297,6 +300,9 @@ export const TabContextMenu = {
           items: [
             ["#context_bookmarkSelectedTabs", "#context_bookmarkTab"],
             ["#context_addNote", "#context_editNote"],
+            "#context_renameTab",
+            "#context_resetTabTitle",
+            "#context_changeTabIcon",
             "#context_askChatSummarize",
             "#context_createAITab",
             "#context_tabToolsSeparator",
@@ -812,6 +818,8 @@ export const TabContextMenu = {
 
     this._updateMoveTabToFlattenedVisibility();
 
+    this._updateTabCustomizationItems();
+
     let contextAddNote = menuItemById("context_addNote");
     let contextEditNote = menuItemById("context_editNote");
     if (lazy.tabNotesEnabled) {
@@ -1251,6 +1259,141 @@ export const TabContextMenu = {
     );
 
     return item;
+  },
+
+  BUILTIN_TAB_ICONS: [
+    ["star", "\u2B50"],
+    ["heart", "\u2764\uFE0F"],
+    ["fire", "\u{1F525}"],
+    ["pin", "\u{1F4CC}"],
+    ["note", "\u{1F4DD}"],
+    ["work", "\u{1F4BC}"],
+    ["music", "\u{1F3B5}"],
+    ["cart", "\u{1F6D2}"],
+    ["mail", "\u{1F4E7}"],
+    ["chat", "\u{1F4AC}"],
+    ["home", "\u{1F3E0}"],
+    ["bug", "\u{1F41E}"],
+  ],
+
+  MAX_TAB_ICON_FILE_SIZE: 5 * 1024 * 1024,
+  TAB_ICON_SIZE: 64,
+
+  builtinTabIconURL(emoji) {
+    let svg =
+      '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 16 16">' +
+      '<text x="8" y="13.5" font-size="13" text-anchor="middle">' +
+      emoji +
+      "</text></svg>";
+    return "data:image/svg+xml," + encodeURIComponent(svg);
+  },
+
+  _updateTabCustomizationItems() {
+    let tab = this.contextTab;
+    let single = !this.multiselected;
+    menuItemById("context_renameTab").hidden = !single;
+    menuItemById("context_changeTabIcon").hidden = !single;
+    menuItemById("context_resetTabTitle").hidden =
+      !single || !gBrowser.getCustomTabLabel(tab);
+    menuItemById("context_resetTabIcon").hidden =
+      !single || !gBrowser.getCustomTabIcon(tab);
+
+    let popup = byId("context_changeTabIconPopup");
+    let separator = byId("context_tabIconBuiltinSeparator");
+    if (popup.querySelector(".tab-icon-builtin")) {
+      return;
+    }
+    for (let [iconName, emoji] of this.BUILTIN_TAB_ICONS) {
+      let item = document.createXULElement("menuitem");
+      item.className = "menuitem-iconic tab-icon-builtin";
+      item.id = `context_tabIcon_${iconName}`;
+      item.setAttribute("image", this.builtinTabIconURL(emoji));
+      item.setAttribute("data-icon-url", this.builtinTabIconURL(emoji));
+      document.l10n.setAttributes(item, `tab-icon-builtin-${iconName}`);
+      item.addEventListener("command", () => {
+        gBrowser.setCustomTabIcon(this.contextTab, item.dataset.iconUrl);
+      });
+      popup.insertBefore(item, separator);
+    }
+  },
+
+  async renameTab() {
+    let tab = this.contextTab;
+    let browser = tab.linkedBrowser;
+    let pageTitle = browser.contentTitle || tab.label;
+    let [title, text] = await document.l10n.formatValues([
+      "tab-rename-dialog-title",
+      { id: "tab-rename-dialog-text", args: { title: pageTitle } },
+    ]);
+    let value = { value: gBrowser.getCustomTabLabel(tab) || tab.label };
+    let ok = Services.prompt.prompt(window, title, text, value, null, {});
+    if (ok && tab.isConnected) {
+      gBrowser.setCustomTabLabel(tab, value.value);
+    }
+  },
+
+  async uploadTabIcon() {
+    let tab = this.contextTab;
+    let fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+    let title = await document.l10n.formatValue("tab-icon-picker-title");
+    fp.init(window.browsingContext, title, Ci.nsIFilePicker.modeOpen);
+    fp.appendFilters(Ci.nsIFilePicker.filterImages);
+    let result = await new Promise(resolve => fp.open(resolve));
+    if (result != Ci.nsIFilePicker.returnOK || !fp.file) {
+      return;
+    }
+    try {
+      let dataURL = await this.imageFileToTabIcon(fp.file);
+      if (tab.isConnected) {
+        gBrowser.setCustomTabIcon(tab, dataURL);
+      }
+    } catch (ex) {
+      console.error("Could not use the chosen image as a tab icon", ex);
+      let message = await document.l10n.formatValue("tab-icon-upload-error");
+      Services.prompt.alert(window, title, message);
+    }
+  },
+
+  /**
+   * Reads a local image file and converts it into a small PNG data: URL.
+   *
+   * @param {nsIFile} file
+   * @returns {Promise<string>}
+   */
+  async imageFileToTabIcon(file) {
+    if (file.fileSize > this.MAX_TAB_ICON_FILE_SIZE) {
+      throw new Error("Image too large");
+    }
+    let domFile = await File.createFromNsIFile(file);
+    if (
+      !/^image\/(png|jpeg|gif|webp|svg\+xml|bmp|x-icon|vnd\.microsoft\.icon)$/.test(
+        domFile.type
+      )
+    ) {
+      throw new Error(`Unsupported image type: ${domFile.type}`);
+    }
+    let url = URL.createObjectURL(domFile);
+    try {
+      let img = new Image();
+      img.src = url;
+      await img.decode();
+      let size = this.TAB_ICON_SIZE;
+      let canvas = document.createElementNS(
+        "http://www.w3.org/1999/xhtml",
+        "canvas"
+      );
+      canvas.width = canvas.height = size;
+      let ctx = canvas.getContext("2d");
+      let w = img.naturalWidth || size;
+      let h = img.naturalHeight || size;
+      let scale = Math.min(size / w, size / h);
+      let dw = w * scale;
+      let dh = h * scale;
+      ctx.drawImage(img, (size - dw) / 2, (size - dh) / 2, dw, dh);
+      return canvas.toDataURL("image/png");
+    } finally {
+      URL.revokeObjectURL(url);
+    }
   },
 
   handleEvent(aEvent) {

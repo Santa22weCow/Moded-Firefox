@@ -214,6 +214,9 @@ partial interface Element {
 
   // scrolling
   undefined scrollIntoView(optional (boolean or ScrollIntoViewOptions) arg = {});
+  // Non-standard, implemented by Blink and WebKit.
+  [Pref="dom.element.scrollIntoViewIfNeeded.enabled"]
+  undefined scrollIntoViewIfNeeded(optional boolean centerIfNeeded = true);
   // None of the CSSOM attributes are [Pure], because they flush
            attribute unrestricted double scrollTop;   // scroll on setting
            attribute unrestricted double scrollLeft;  // scroll on setting

@@ -138,6 +138,22 @@ addon-updates-manual-updates-found = View Available Updates
 
 addon-install-from-file = Install Add-on From File…
     .accesskey = I
+addon-install-from-chrome-web-store = Install Chrome Extension…
+    .accesskey = C
+
+## Chrome extension (CRX) installation
+
+chrome-extension-cws-dialog-title = Install Chrome Extension
+chrome-extension-cws-dialog-text = Paste a Chrome Web Store link (chromewebstore.google.com/detail/…) or a 32-letter extension ID. You can also install a downloaded .crx file with “Install Add-on From File”.
+chrome-extension-install-failed-title = Couldn’t Install Chrome Extension
+# Variables:
+#   $reason (String): Technical reason the install failed.
+chrome-extension-install-failed-message = This Chrome extension couldn’t be installed: { $reason }
+chrome-extension-unsupported-title = Some Features Aren’t Supported
+# Variables:
+#   $name (String): Name of the Chrome extension.
+chrome-extension-unsupported-intro = “{ $name }” uses Chrome features that aren’t available here, so parts of it may not work:
+chrome-extension-unsupported-question = Continue to the permissions prompt?
 # Like `addon-install-from-file` but used when the `extensions.webextensions.prefer-update-over-install-for-existing-addon`
 # pref is set.
 addon-install-or-update-from-file = Install or Update Add-on From File…

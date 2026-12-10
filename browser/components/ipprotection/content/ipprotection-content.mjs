@@ -732,7 +732,21 @@ export default class IPProtectionContentElement extends MozLitElement {
     `;
   }
 
+  serviceNotConfiguredTemplate() {
+    return html`
+      <moz-message-bar
+        id="ipprotection-service-not-configured"
+        type="info"
+        data-l10n-id="ipprotection-status-service-not-configured"
+      ></moz-message-bar>
+    `;
+  }
+
   mainContentTemplate() {
+    if (this.state.serviceNotConfigured) {
+      return this.serviceNotConfiguredTemplate();
+    }
+
     if (this.state.isEnrolling) {
       return html`${this.enrollingTemplate()}
       ${this.siteRulesSettingsLinkTemplate()}${this.footerTemplate()}`;

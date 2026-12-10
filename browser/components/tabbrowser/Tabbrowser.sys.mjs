@@ -1873,13 +1873,17 @@ export class Tabbrowser {
     let browser = this.getBrowserForTab(aTab);
     browser.mIconURL = aIconURL;
 
-    if (aIconURL != aTab.getAttribute("image")) {
+    let customIcon = this.getCustomTabIcon(aTab);
+    let displayURL = customIcon || aIconURL;
+
+    if (displayURL != aTab.getAttribute("image")) {
       if (aClearImageFirst) {
         aTab.removeAttribute("image");
       }
-      if (aIconURL) {
-        let url = aIconURL;
+      if (displayURL) {
+        let url = displayURL;
         if (
+          !customIcon &&
           lazy.remoteSVGIconDecoding &&
           url.startsWith(lazy.FaviconUtils.SVG_DATA_URI_PREFIX)
         ) {
@@ -1909,6 +1913,7 @@ export class Tabbrowser {
       let browser = this.getBrowserForTab(tab);
       let iconURL = browser.mIconURL;
       if (
+        this.getCustomTabIcon(tab) ||
         !iconURL ||
         !iconURL.startsWith(lazy.FaviconUtils.SVG_DATA_URI_PREFIX)
       ) {
@@ -2903,7 +2908,100 @@ export class Tabbrowser {
   // This is to prevent possible auth spoofing scenarios.
   // See bug 791594 for reference.
   setTabLabelForAuthPrompts(aTab, aLabel) {
-    return this.#setTabLabel(aTab, aLabel);
+    return this.#setTabLabel(aTab, aLabel, { ignoreCustomLabel: true });
+  }
+
+  // Per-tab user customizations ("Rename Tab" / "Change Tab Icon"). They are
+  // stored as SessionStore custom tab values so they belong to the individual
+  // tab and survive reloads, navigation and session restore.
+  static CUSTOM_LABEL_KEY = "customTabLabel";
+  static CUSTOM_ICON_KEY = "customTabIcon";
+
+  static #isAllowedCustomIcon(aURL) {
+    return /^(chrome:|data:image\/(png|jpeg|gif|webp|svg\+xml)[;,])/i.test(
+      aURL
+    );
+  }
+
+  getCustomTabLabel(aTab) {
+    return lazy.SessionStore.getCustomTabValue(
+      aTab,
+      Tabbrowser.CUSTOM_LABEL_KEY
+    );
+  }
+
+  getCustomTabIcon(aTab) {
+    let icon = lazy.SessionStore.getCustomTabValue(
+      aTab,
+      Tabbrowser.CUSTOM_ICON_KEY
+    );
+    return icon && Tabbrowser.#isAllowedCustomIcon(icon) ? icon : "";
+  }
+
+  /**
+   * Gives a tab a user-chosen title, or restores the page title.
+   *
+   * @param {MozTabbrowserTab} aTab
+   * @param {?string} aLabel
+   *   The new title, or an empty string / null to go back to the page title.
+   */
+  setCustomTabLabel(aTab, aLabel) {
+    let label = (aLabel ?? "").trim().substring(0, TAB_LABEL_MAX_LENGTH);
+    if (label) {
+      lazy.SessionStore.setCustomTabValue(
+        aTab,
+        Tabbrowser.CUSTOM_LABEL_KEY,
+        label
+      );
+      aTab.setAttribute("customlabel", "true");
+    } else {
+      lazy.SessionStore.deleteCustomTabValue(aTab, Tabbrowser.CUSTOM_LABEL_KEY);
+      aTab.removeAttribute("customlabel");
+    }
+    Tabbrowser.#tabsWithInitialTitle.delete(aTab);
+    if (!this.setTabTitle(aTab) && label) {
+      this.#setTabLabel(aTab, label);
+    }
+  }
+
+  /**
+   * Gives a tab a user-chosen icon, or restores the page favicon.
+   *
+   * @param {MozTabbrowserTab} aTab
+   * @param {?string} aIconURL
+   *   A chrome: or data:image URL, or an empty string / null to reset.
+   */
+  setCustomTabIcon(aTab, aIconURL) {
+    if (aIconURL) {
+      if (!Tabbrowser.#isAllowedCustomIcon(aIconURL)) {
+        throw new Error("Custom tab icons must be chrome: or data:image URLs");
+      }
+      lazy.SessionStore.setCustomTabValue(
+        aTab,
+        Tabbrowser.CUSTOM_ICON_KEY,
+        aIconURL
+      );
+      aTab.setAttribute("customicon", "true");
+    } else {
+      lazy.SessionStore.deleteCustomTabValue(aTab, Tabbrowser.CUSTOM_ICON_KEY);
+      aTab.removeAttribute("customicon");
+    }
+    let browser = this.getBrowserForTab(aTab);
+    this.setIcon(aTab, browser.mIconURL || "", undefined, true);
+  }
+
+  #applyCustomizationsToRestoredTab(aTab) {
+    let label = this.getCustomTabLabel(aTab);
+    let icon = this.getCustomTabIcon(aTab);
+    aTab.toggleAttribute("customlabel", !!label);
+    aTab.toggleAttribute("customicon", !!icon);
+    if (label) {
+      this.#setTabLabel(aTab, label);
+    }
+    if (icon && aTab.getAttribute("image") != icon) {
+      aTab.setAttribute("image", icon);
+      this._tabAttrModified(aTab, ["image"]);
+    }
   }
 
   /**
@@ -2923,10 +3021,23 @@ export class Tabbrowser {
    * @param {boolean} [options.isURL]
    *   Whether the label is a URL, which truncates a long base64 `data:` URL
    *   and leaves an `about:reader` URL unset.
+   * @param {boolean} [options.ignoreCustomLabel]
+   *   Whether to show aLabel even if the user renamed the tab.
    * @returns {boolean}
    *   Whether the label changed.
    */
-  #setTabLabel(aTab, aLabel, { beforeTabOpen, isContentTitle, isURL } = {}) {
+  #setTabLabel(
+    aTab,
+    aLabel,
+    { beforeTabOpen, isContentTitle, isURL, ignoreCustomLabel } = {}
+  ) {
+    let customLabel = ignoreCustomLabel ? "" : this.getCustomTabLabel(aTab);
+    if (customLabel) {
+      aLabel = customLabel;
+      isContentTitle = true;
+      isURL = false;
+    }
+
     if (!aLabel || (isURL && /^about:reader\?url=/.test(aLabel))) {
       return false;
     }
@@ -10660,6 +10771,10 @@ export class Tabbrowser {
       event.target.registerAudibleChangeHandler();
     });
 
+    this.tabContainer.addEventListener("SSTabRestoring", event => {
+      this.#applyCustomizationsToRestoredTab(event.target);
+    });
+
     this.tabContainer.addEventListener("TabClose", event => {
       event.target.unregisterAudibleChangeHandler();
     });
@@ -11298,6 +11413,7 @@ class TabProgressListener {
       // redirects to a prerendered page.
       const shouldRemoveFavicon =
         !this._browser.mIconURL &&
+        !this.#tabbrowser.getCustomTabIcon(this._tab) &&
         !ignoreBlank &&
         !(originalLocation.spec in FAVICON_DEFAULTS);
       if (shouldRemoveFavicon && this._tab.hasAttribute("image")) {

@@ -1004,6 +1004,10 @@ pref("browser.search.searchEnginesURL",      "https://addons.mozilla.org/%LOCALE
 // search bar results always open in a new tab
 pref("browser.search.openintab", false);
 
+// Search engine (config identifier or name) made the default on brand-new
+// profiles only. Existing profiles keep their current default engine.
+pref("browser.search.newProfileDefaultEngine", "bing");
+
 // context menu searches open in the foreground
 pref("browser.search.context.loadInBackground", false);
 

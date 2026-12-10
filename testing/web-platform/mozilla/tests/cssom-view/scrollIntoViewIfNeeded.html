@@ -1,0 +1,64 @@
+<!doctype html>
+<meta charset="utf-8">
+<title>Element.scrollIntoViewIfNeeded() (Blink/WebKit compatibility)</title>
+<link rel="help" href="https://developer.mozilla.org/docs/Web/API/Element/scrollIntoViewIfNeeded">
+<script src="/resources/testharness.js"></script>
+<script src="/resources/testharnessreport.js"></script>
+<style>
+  #scroller { width: 200px; height: 200px; overflow: scroll; position: relative; }
+  #content { width: 2000px; height: 2000px; position: relative; }
+  .target { position: absolute; width: 20px; height: 20px; background: green; }
+</style>
+<div id="scroller">
+  <div id="content">
+    <div class="target" id="visible" style="left: 10px; top: 10px"></div>
+    <div class="target" id="partial" style="left: 10px; top: 190px"></div>
+    <div class="target" id="far" style="left: 1000px; top: 1000px"></div>
+  </div>
+</div>
+<script>
+"use strict";
+const scroller = document.getElementById("scroller");
+// 200px box minus the scrollbar gutter: compute the real client size.
+const cw = () => scroller.clientWidth, ch = () => scroller.clientHeight;
+function reset() { scroller.scrollTo(0, 0); }
+
+test(() => {
+  assert_equals(typeof Element.prototype.scrollIntoViewIfNeeded, "function");
+  assert_equals(Element.prototype.scrollIntoViewIfNeeded.length, 0);
+}, "scrollIntoViewIfNeeded is exposed on Element");
+
+test(() => {
+  reset();
+  document.getElementById("visible").scrollIntoViewIfNeeded();
+  assert_equals(scroller.scrollTop, 0, "scrollTop");
+  assert_equals(scroller.scrollLeft, 0, "scrollLeft");
+}, "A fully visible element does not scroll");
+
+test(() => {
+  reset();
+  document.getElementById("far").scrollIntoViewIfNeeded();
+  assert_approx_equals(scroller.scrollTop, 1000 + 10 - ch() / 2, 1, "scrollTop");
+  assert_approx_equals(scroller.scrollLeft, 1000 + 10 - cw() / 2, 1, "scrollLeft");
+}, "An off-screen element is centered by default");
+
+test(() => {
+  reset();
+  document.getElementById("far").scrollIntoViewIfNeeded(false);
+  assert_approx_equals(scroller.scrollTop, 1000 + 20 - ch(), 1, "scrollTop");
+  assert_approx_equals(scroller.scrollLeft, 1000 + 20 - cw(), 1, "scrollLeft");
+}, "centerIfNeeded=false aligns to the nearest edge");
+
+test(() => {
+  reset();
+  document.getElementById("partial").scrollIntoViewIfNeeded(false);
+  assert_approx_equals(scroller.scrollTop, 190 + 20 - ch(), 1, "scrollTop");
+  assert_equals(scroller.scrollLeft, 0, "scrollLeft is untouched");
+}, "A partially visible element only scrolls the axis that needs it");
+
+test(() => {
+  const detached = document.createElement("div");
+  detached.scrollIntoViewIfNeeded();
+  detached.scrollIntoViewIfNeeded(true);
+}, "Calling on a disconnected element does not throw");
+</script>

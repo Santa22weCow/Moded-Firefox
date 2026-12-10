@@ -16,6 +16,22 @@ browser.jar:
   content/builtin-themes/light/icon.svg            (light/icon.svg)
   content/builtin-themes/light/manifest.json       (light/manifest.json)
 
+  content/builtin-themes/oled-black/preview.svg      (oled-black/preview.svg)
+  content/builtin-themes/oled-black/icon.svg         (oled-black/icon.svg)
+  content/builtin-themes/oled-black/manifest.json    (oled-black/manifest.json)
+
+  content/builtin-themes/midnight-blue/preview.svg      (midnight-blue/preview.svg)
+  content/builtin-themes/midnight-blue/icon.svg         (midnight-blue/icon.svg)
+  content/builtin-themes/midnight-blue/manifest.json    (midnight-blue/manifest.json)
+
+  content/builtin-themes/forest/preview.svg      (forest/preview.svg)
+  content/builtin-themes/forest/icon.svg         (forest/icon.svg)
+  content/builtin-themes/forest/manifest.json    (forest/manifest.json)
+
+  content/builtin-themes/pastel/preview.svg      (pastel/preview.svg)
+  content/builtin-themes/pastel/icon.svg         (pastel/icon.svg)
+  content/builtin-themes/pastel/manifest.json    (pastel/manifest.json)
+
   content/builtin-themes/aiwindow/manifest.json        (aiwindow/manifest.json)
   content/builtin-themes/aiwindow/aiwindow-theme.css   (aiwindow/aiwindow-theme.css)
 

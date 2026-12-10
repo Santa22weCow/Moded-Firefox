@@ -460,6 +460,40 @@ tab-context-edit-note =
     .label = Edit Note
     .accesskey = E
 
+## Per-tab title and icon customization
+
+tab-context-rename-tab =
+    .label = Rename Tab…
+tab-context-reset-tab-title =
+    .label = Reset Tab Title
+tab-context-change-tab-icon =
+    .label = Change Tab Icon
+tab-context-upload-tab-icon =
+    .label = Upload Image…
+tab-context-reset-tab-icon =
+    .label = Reset Tab Icon
+tab-rename-dialog-title = Rename Tab
+# Variables:
+#   $title (String): The title the page itself gives the tab.
+tab-rename-dialog-text = Enter a name for this tab. Leave it empty to use the page title (“{ $title }”).
+tab-icon-picker-title = Choose an Image for This Tab
+tab-icon-upload-error = That file couldn’t be used as a tab icon. Choose a PNG, JPEG, GIF, WebP or SVG image under 5 MB.
+
+## Built-in tab icon names
+
+tab-icon-builtin-star = Star
+tab-icon-builtin-heart = Heart
+tab-icon-builtin-fire = Fire
+tab-icon-builtin-pin = Pin
+tab-icon-builtin-note = Note
+tab-icon-builtin-work = Work
+tab-icon-builtin-music = Music
+tab-icon-builtin-cart = Shopping
+tab-icon-builtin-mail = Mail
+tab-icon-builtin-chat = Chat
+tab-icon-builtin-home = Home
+tab-icon-builtin-bug = Bug
+
 # TODO Bug 2023230: `tab-context-delete-note` is no longer used as of bug 2023200,
 # but it seems likely to return, so this string is being left in place for now.
 

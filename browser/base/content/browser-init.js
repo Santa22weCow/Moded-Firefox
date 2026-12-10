@@ -369,6 +369,10 @@ var gBrowserInit = {
     gBrowser.addProgressListener(window.XULBrowserWindow);
     gBrowser.addTabsProgressListener(window.TabsProgressListener);
 
+    ChromeUtils.importESModule(
+      "resource:///modules/ChromeWebStoreIntegration.sys.mjs"
+    ).ChromeWebStoreIntegration.init(window);
+
     // TODO bug 2038578: audit these consumers and move any that don't need
     // to run before SessionStore's per-window init to 'browser-window-load'.
     BrowserUtils.callModulesFromCategory(

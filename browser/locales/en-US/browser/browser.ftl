@@ -2096,3 +2096,14 @@ reduced-protection-infobar-reload-button = Reload
   .accesskey = R
 reduced-protection-infobar-never-show-button = Don’t show again
   .accesskey = D
+
+## Chrome Web Store install bar
+
+chrome-web-store-install-bar = This is a Chrome extension. { -brand-short-name } can install many Chrome extensions after checking their signatures and showing the permissions they need.
+chrome-web-store-install-button =
+    .label = Add to { -brand-short-name }
+    .accesskey = A
+chrome-web-store-install-failed-title = Couldn’t Install Chrome Extension
+# Variables:
+#   $reason (String): Technical reason the install failed.
+chrome-web-store-install-failed = This Chrome extension couldn’t be installed: { $reason }
