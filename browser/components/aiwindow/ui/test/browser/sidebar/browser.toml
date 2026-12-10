@@ -1,0 +1,28 @@
+# Smart Window sidebar chat across tabs, navigation and prefs tests.
+[DEFAULT]
+support-files = [
+  "head.js",
+  "../head-common.js",
+]
+
+["browser_aiwindow_ask_button.js"]
+
+["browser_sidebar_aiwindow.js"]
+
+["browser_sidebar_close_across_tab_switch.js"]
+
+["browser_sidebar_navigation.js"]
+
+["browser_sidebar_tab_switching.js"]
+
+["browser_sidebar_tab_switching_memories.js"]
+
+["browser_sidebar_tab_switching_starters.js"]
+
+["browser_smartwindow_sidebar.js"]
+
+["browser_smartwindow_sidebar_auto_open_pref_prompt.js"]
+
+["browser_smartwindow_sidebar_prefs.js"]
+
+["browser_smartwindow_sidebar_slide.js"]

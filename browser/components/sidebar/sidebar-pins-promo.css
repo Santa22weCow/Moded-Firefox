@@ -1,0 +1,76 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+:host {
+  position: relative;
+}
+
+.pinned-tabs-promo {
+  @media not (prefers-contrast) {
+    --promo-border-color: light-dark(var(--color-violet-50), var(--color-violet-30));
+  }
+  --promo-border: var(--promo-border-width) dashed var(--promo-border-color);
+  container-type: inline-size;
+  margin: var(--space-small);
+
+  &[dragactive] {
+    --promo-border: var(--promo-border-width) solid var(--promo-border-color);
+  }
+}
+
+.icon-row {
+  display: flex;
+  align-items: center;
+  align-self: stretch;
+  justify-content: center;
+  gap: var(--space-medium);
+}
+
+.icon-cell {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-sizing: border-box;
+  flex: 1;
+  height: var(--icon-size-xlarge);
+  border: var(--border-width) dashed var(--promo-border-color);
+  border-radius: var(--border-radius-circle);
+
+  > img {
+    -moz-context-properties: fill;
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/no-base-design-tokens */
+    fill: light-dark(var(--color-violet-50), var(--color-violet-30));
+
+    @media (prefers-contrast) {
+      fill: currentColor;
+    }
+  }
+
+  /* Start hiding icons as the sidebar width shrinks. */
+  &.icon-slack {
+    @container (max-width: 220px) {
+      display: none;
+    }
+  }
+
+  &.icon-gmail {
+    @container (max-width: 180px) {
+      display: none;
+    }
+  }
+
+  &.icon-firefox {
+    @container (max-width: 140px) {
+      display: none;
+    }
+  }
+}
+
+.icon-foxy {
+  align-items: flex-end;
+
+  @media not (prefers-contrast) {
+    background-color: light-dark(#c8b2f6, #3a0f6e);
+  }
+}

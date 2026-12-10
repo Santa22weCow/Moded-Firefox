@@ -1,0 +1,56 @@
+schema: 1
+
+bugzilla:
+  product: Core
+  component: "Graphics: Text"
+
+origin:
+  name: woff2
+  description: font compression
+
+  url: https://github.com/google/woff2
+
+  release: v1.0.3 (2026-11-30T18:30:08-06:00).
+  revision: v1.0.3
+
+  license: MIT
+
+updatebot:
+  maintainer-phab: jfkthame
+  maintainer-bz: jfkthame@gmail.com
+  fuzzy-query: "'web-platform-tests | 'reftest !'print !'jsref"
+  fuzzy-paths:
+    - layout/reftests/font-face
+    - testing/web-platform/tests/css/WOFF2
+  tasks:
+    - type: vendoring
+      enabled: true
+
+vendoring:
+  url: https://github.com/google/woff2
+  source-hosting: github
+  tracking: tag
+
+  exclude:
+    - ".*"
+    - CMakeLists.txt
+    - CONTRIBUTING.md
+    - Makefile
+    - brotli
+    - cmake
+    - README.md
+
+  include:
+    - include/
+    - src/
+
+  keep:
+    - "RLBoxWOFF2Sandbox.*"
+    - sources.mozbuild
+
+  stages:
+    - name: fetch
+    - name: patches
+      patches:
+        - woff2-rlbox.patch
+

@@ -1,0 +1,19 @@
+{
+  "description": "A collection of rules that help enforce CSS coding standards in the Mozilla project.",
+  "main": "index.mjs",
+  "scripts": {
+    "update-docs": "node scripts/update-docs.mjs",
+    "test": "node --test --test-reporter=./reporters/mozilla-format.mjs tests/**"
+  },
+  "license": "MPL-2.0",
+  "dependencies": {
+    "@csstools/css-parser-algorithms": "3.0.4",
+    "@csstools/media-query-list-parser": "4.0.2"
+  },
+  "devDependencies": {
+    "postcss-scss": "4.0.9",
+    "postcss-value-parser": "4.2.0",
+    "stylelint-test-rule-node": "0.4.0"
+  },
+  "private": true
+}

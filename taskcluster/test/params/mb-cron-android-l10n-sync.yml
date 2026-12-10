@@ -1,0 +1,58 @@
+android_perftest_backstop: true
+app_version: '162.0'
+backstop: true
+base_ref: ''
+base_repository: https://hg.mozilla.org/mozilla-unified
+base_rev: dc70b5fe7928cc2825210c21a9ed2ac019662a1c
+build_date: 1795989169
+build_number: 1
+do_not_optimize: []
+dontbuild: false
+enable_always_target:
+  - docker-image
+existing_tasks: {}
+files_changed:
+  - netwerk/dns/effective_tld_names.dat
+  - security/ct/CTKnownLogs.h
+  - security/manager/tools/log_list.json
+  - services/settings/dumps/blocklists/addons-bloomfilters.json
+  - services/settings/dumps/main/devtools-compatibility-browsers.json
+  - services/settings/dumps/security-state/intermediates.json
+filters:
+  - target_tasks_method
+head_git_ref: refs/heads/beta
+head_git_repository: https://github.com/mozilla-firefox/firefox
+head_git_rev: 2112d6f6541277ff9422da6e9a594eb13ae9eb88
+head_ref: 259b891978e1629f65d8a5424222c61e07ca847f
+head_repository: https://hg.mozilla.org/releases/mozilla-beta
+head_rev: 259b891978e1629f65d8a5424222c61e07ca847f
+head_tag: ''
+hg_branch: default
+level: '3'
+moz_build_date: '20261129215249'
+next_version: null
+optimize_strategies: gecko_taskgraph.optimize:project.beta
+optimize_target_tasks: true
+owner: user@example.com
+phabricator_diff: null
+project: mozilla-beta
+pushdate: 1795989169
+pushlog_id: '29666'
+release_enable_emefree: false
+release_enable_partner_attribution: false
+release_enable_partner_repack: false
+release_eta: ''
+release_history: {}
+release_partner_build_number: 1
+release_partner_config: {}
+release_partners: []
+release_product: null
+release_type: beta
+repository_type: hg
+shipping: false
+target_tasks_method: android-l10n-sync
+tasks_for: cron
+test_manifest_loader: default
+try_mode: null
+try_task_config: {}
+version: 162.0b4

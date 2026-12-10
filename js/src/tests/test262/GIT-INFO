@@ -1,0 +1,7 @@
+commit ebf6ae620a0f292b4845cd4099cb9096735e64ae
+Author: Richard Gibson <richard.gibson@gmail.com>
+Date:   Mon Nov 23 03:57:46 2026 -0500
+
+    harness: Capture primordial String for verifyProperty et al. (#5192)
+    
+    Fixes #5191

@@ -1,0 +1,24 @@
+# Smart Window starter prompt and top sites tests.
+[DEFAULT]
+support-files = [
+  "head.js",
+  "../head-common.js",
+]
+
+["browser_smartwindow_topsites.js"]
+
+["browser_starters_click.js"]
+
+["browser_starters_pills.js"]
+support-files = [
+  "test_smartwindow_prompts_page.html",
+  "test_smartwindow_prompts.mjs",
+]
+
+["browser_starters_resume_cards.js"]
+
+["browser_starters_sidebar.js"]
+
+["browser_starters_sidebar_cache.js"]
+
+["browser_starters_sidebar_loading.js"]

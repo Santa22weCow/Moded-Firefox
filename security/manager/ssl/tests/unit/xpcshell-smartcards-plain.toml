@@ -1,0 +1,35 @@
+[DEFAULT]
+run-if = [
+  "os != 'android'",
+]
+head = "head_psm.js"
+tags = "psm"
+support-files = [
+  "bad_certs/**",
+  "tlsserver/**",
+]
+prefs = [
+  "security.utility_pkcs11_module_process.enabled=false",
+]
+
+["test_osclientcerts_module.js"]
+run-if = ["os != 'linux'"]
+
+["test_pkcs11_module.js"]
+
+["test_pkcs11_moduleDB.js"]
+
+["test_pkcs11_module_client_auth.js"]
+skip-if = [
+  "msix", # Bug 1809477
+]
+prefs = [
+  "security.pki.certificate_transparency.mode=1",
+]
+
+["test_pkcs11_safe_mode.js"]
+prefs = ["security.storage.encryption.sqlite.enabled=false"]
+
+["test_pkcs11_slot.js"]
+
+["test_pkcs11_token.js"]

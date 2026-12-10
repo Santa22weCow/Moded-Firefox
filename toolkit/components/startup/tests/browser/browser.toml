@@ -1,0 +1,16 @@
+[DEFAULT]
+support-files = [
+  "head.js",
+  "beforeunload.html",
+]
+
+["browser_Telemetry_timestamp_test.js"]
+
+["browser_bug511456.js"]
+
+["browser_bug537449.js"]
+
+["browser_crash_detection.js"]
+
+["browser_launchNewInstance_macOS.js"]
+run-if = ["os == 'mac'"]

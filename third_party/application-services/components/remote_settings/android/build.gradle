@@ -1,0 +1,17 @@
+apply from: "$appServicesRootDir/build-scripts/component-common.gradle"
+
+ext {
+    gleanNamespace = "mozilla.telemetry.glean"
+    gleanYamlFiles = ["${project.projectDir}/../metrics.yaml"]
+}
+apply plugin: "org.mozilla.telemetry.glean-gradle-plugin"
+
+android {
+    namespace = 'org.mozilla.appservices.remotesettings'
+}
+
+dependencies {
+    implementation libs.mozilla.glean
+}
+
+ext.configureUniFFIBindgen("remote_settings")

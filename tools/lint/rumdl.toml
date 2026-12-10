@@ -1,0 +1,33 @@
+# Configuration for rumdl (https://github.com/rvben/rumdl).
+# Used by `./mach lint --linter md`.
+
+[global]
+disable = [
+    "MD013",  # line-length: noisy on prose-heavy docs
+    "MD033",  # inline HTML: used intentionally in many docs
+    "MD036",  # emphasis-as-heading: intentional emphasis (TODO notes, italic asides) is not a heading
+    "MD041",  # first-line-h1: Sphinx/myst pages don't always start with H1
+    "MD040",  # fenced-code-language: MyST directive fences (```{toctree}, ```{eval-rst}) trigger this and autofix breaks them
+    "MD051",  # link-fragments: noisy on docs converted from RST (underscore-style anchors)
+    "MD057",  # existing-relative-links: many cross-doc links still point to legacy RST paths post-conversion
+    "MD024",  # no-duplicate-heading: pre-existing duplicates in converted docs, address in follow-up
+    "MD025",  # single-h1: pre-existing multiple-H1 docs from RST conversion, address in follow-up
+    "MD045",  # no-alt-text: needs human-written alt text per image, address in follow-up
+    "MD059",  # descriptive-link-text: needs human-written link text per link, address in follow-up
+    "MD053",  # link-image-reference-definitions: pre-existing unused references, address in follow-up
+]
+
+# Since 0.3.5, a blank line inside one item forces blank lines between all
+# items of the list. The list already renders loose, so keep the tight
+# inter-item spacing used throughout the docs.
+[MD076]
+allow-loose-continuation = true
+
+# MD077 doesn't understand MyST definition lists nested in list items: its fix
+# moves the definition's paragraphs out of the definition.
+[per-file-ignores]
+"layout/docs/Reftest.md" = ["MD077"]
+"tools/profiler/docs/instrumenting-rust.md" = ["MD077"]
+"python/mozperftest/mozperftest/perfdocs/templates/index.md" = ["MD007"]
+"testing/performance/mach-try-perf/perfdocs/index.md" = ["MD005", "MD007", "MD032"]
+"testing/performance/perftest-in-a-nutshell/perfdocs/index.md" = ["MD005", "MD007", "MD032"]

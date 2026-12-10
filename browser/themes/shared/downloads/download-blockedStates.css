@@ -1,0 +1,38 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+.downloadBlockedBadge {
+  width: var(--size-item-small);
+  height: var(--size-item-small);
+  margin: 0;
+  margin-inline: var(--space-large);
+}
+
+#downloadsListBox > richlistitem[verdict="Insecure"] .downloadBlockedBadge,
+#downloadsListBox > richlistitem[verdict="Malware"] .downloadBlockedBadge {
+  content: url("chrome://global/skin/icons/error.svg");
+  -moz-context-properties: fill;
+  fill: var(--icon-color-critical);
+}
+
+#downloadsListBox > richlistitem[verdict="Uncommon"] .downloadBlockedBadge {
+  content: url("chrome://global/skin/icons/info-filled.svg");
+  -moz-context-properties: fill;
+  fill: var(--icon-color-information);
+}
+
+.downloadsPanel-blockedSubview-title-box {
+  margin-block: var(--space-xsmall);
+}
+
+#downloadsPanel-blockedSubview-title {
+  flex: 1;
+}
+
+#downloadsListBox > richlistitem[verdict="PotentiallyUnwanted"] .downloadBlockedBadge,
+#downloadsListBox > richlistitem[verdict="DownloadSpam"] .downloadBlockedBadge {
+  -moz-context-properties: fill;
+  content: url("chrome://global/skin/icons/warning.svg");
+  fill: var(--icon-color-warning);
+}

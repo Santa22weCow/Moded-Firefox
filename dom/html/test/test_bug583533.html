@@ -1,0 +1,80 @@
+﻿<!DOCTYPE HTML>
+<html>
+    <!--
+https://bugzilla.mozilla.org/show_bug.cgi?id=583533
+-->
+    <head>
+        <title>Test for Bug 583514</title>
+        <script src="/tests/SimpleTest/SimpleTest.js"></script>
+        <link rel="stylesheet" type="text/css" href="/tests/SimpleTest/test.css"/>
+    </head>
+    <body>
+        <a target="_blank" href="https://bugzilla.mozilla.org/show_bug.cgi?id=583533">Mozilla Bug 583533</a>
+        <p id="display"></p>
+        <div id="content">
+            <div id="e" accesskey="a">
+  </div>
+</div>
+<pre id="test">
+<script type="application/javascript">
+
+    /** Test for Bug 583533 */
+
+    add_task(async function test_accessKeyLabel() {
+        let [shiftText, altText, controlText, metaText, separatorText] =
+            await SpecialPowers.spawnChrome([], () => {
+                let { Localization } = Services.wm.getMostRecentWindow(null);
+                let l10n = new Localization(["toolkit/global/keys.ftl"], true);
+                let strings = l10n.formatValuesSync([
+                    { id: "keyboard-key-shift" },
+                    { id: "keyboard-key-alt" },
+                    { id: "keyboard-key-control" },
+                    { id: "keyboard-key-command-or-win" },
+                    { id: "keyboard-key-modifier-separator" },
+                ]);
+                // macOS doesn't display a separator between keys.
+                if (Services.appinfo.OS == "Darwin") {
+                    strings[4] = "";
+                }
+                return strings;
+            });
+
+        let modifier = SpecialPowers.getIntPref("ui.key.contentAccess");
+
+        is(modifier < 16 && modifier >= 0, true, "Modifier in range");
+
+        // There are no consts for the mask of this prefs.
+        let isMeta = modifier & 8;
+        let isShift = modifier & 1;
+        let isControl = modifier & 2;
+        let isAlt = modifier & 4;
+
+        let label = "";
+
+        if (isControl)
+            label += controlText + separatorText;
+        if (isMeta)
+            label += metaText + separatorText;
+        if (isAlt)
+            label += altText + separatorText;
+        if (isShift)
+            label += shiftText + separatorText;
+
+        label += document.getElementById("e").accessKey;
+
+        is(label, document.getElementById("e").accessKeyLabel, "JS and C++ agree on accessKeyLabel");
+    });
+
+    /** Test for Bug 808964 */
+
+    add_task(function test_empty_accessKeyLabel() {
+        let div = document.createElement("div");
+        document.body.appendChild(div);
+
+        is(div.accessKeyLabel, "", "accessKeyLabel should be empty string");
+    });
+
+</script>
+</pre>
+</body>
+</html>

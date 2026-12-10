@@ -1,0 +1,46 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+DisableStlWrapping()
+
+# Important: for CppUnitTests to be run, they also need to be added
+# to testing/cppunittest.ini.
+
+GeckoCppUnitTests(
+    [
+        "ShowSSEConfig",
+    ],
+    linkage=None,
+)
+
+CppUnitTests([
+    "TestBaseProfiler",
+    "TestIntegerPrintfMacros",
+    "TestPrintf",
+])
+
+with Files("TestBaseProfiler.cpp"):
+    BUG_COMPONENT = ("Core", "Gecko Profiler")
+
+if CONFIG["OS_ARCH"] == "WINNT":
+    GeckoCppUnitTests(
+        [
+            "TestNativeNt",
+            "TestPEExportSection",
+            "TestSharedMappingCommit",
+            "TestStackCookie",
+            "TestTimeStampWin",
+        ],
+        linkage=None,
+    )
+    OS_LIBS += [
+        "ntdll",
+        "version",
+    ]
+
+WIN32_WIDE_ENTRY = True
+
+TEST_DIRS += [
+    "gtest",
+]

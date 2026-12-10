@@ -1,0 +1,22 @@
+# Smart Window resume section and resume card tests.
+[DEFAULT]
+support-files = [
+  "head.js",
+  "../head-common.js",
+]
+
+["browser_resume_card.js"]
+
+["browser_resume_card_actions.js"]
+
+["browser_resume_card_loading.js"]
+
+["browser_resume_card_telemetry.js"]
+
+["browser_resume_memories_callout.js"]
+
+["browser_resume_section_hide.js"]
+
+["browser_resume_section_telemetry.js"]
+
+["browser_smartwindow_resume_section.js"]

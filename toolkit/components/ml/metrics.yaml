@@ -1,0 +1,486 @@
+# This Source Code Form is subject to the terms of the Mozilla Public↩
+# License, v. 2.0. If a copy of the MPL was not distributed with this↩
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.↩
+
+# Adding a new metric? We have docs for that!↩
+# https://source.firefox.dev/docs/toolkit/components/glean/user/new_definitions_file.html↩
+
+---
+$schema: moz://mozilla.org/schemas/glean/metrics/2-0-0
+$tags:
+  - "Core :: Machine Learning"
+
+firefox.ai.runtime:
+  engine_creation:
+    type: event
+    description: >
+      One attempt to create an inference engine, recorded when it ends.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1891685
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1997016
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2046983
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2058478
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2063339
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092194
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092192
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D238583
+      - https://phabricator.services.mozilla.com/D270909
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2046983
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2058478
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2063339
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092194
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092192
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    expires: never
+    extra_keys:
+      flow_id: &flow_id
+        type: string
+        description: >
+          Identifies the events of one user-level operation across components.
+          On engine_run, it is the flowId passed to the run, defaulting to the
+          flow the engine was created with.
+      host_process: &host_process
+        description: >
+          The process serving the engine: "inference" for the content
+          inference process, "hwinference" for the HWInference utility
+          process.
+        type: string
+      engine_id:
+        type: string
+        description: The id of the engine.
+      model_id:
+        type: string
+        description: >
+          The model the engine loaded. When its creator named none, Remote
+          Settings or the task's default picks it. A failed attempt records the
+          model its creator asked for.
+      backend:
+        type: string
+        description: >
+          The backend the engine runs on, e.g. onnx, onnx-native, llama.cpp,
+          openai.
+      purpose:
+        type: string
+        description: >
+          The purpose option of the engine, defaulting to its feature id.
+      device_kind: &device_kind
+        type: string
+        description: >
+          Kind of the device that loaded the model: cpu, gpu or npu. Only
+          llama.cpp in the HWInference process reports it; null for every other
+          engine.
+      duration:
+        type: quantity
+        description: >
+          How long the attempt took, in milliseconds, including any model
+          download.
+      outcome:
+        type: string
+        description: >
+          How the attempt ended: success, error or aborted. aborted: the caller
+          aborted the attempt, or the engine was terminated during it.
+      error:
+        type: string
+        description: >
+          The name of the error the attempt threw, e.g. TypeError. Set when
+          outcome is error.
+      failed_step:
+        type: string
+        description: >
+          The step a failed attempt was at: model-download, model-cache (storing
+          or reading back a model file), runtime-load or model-load. For a
+          model file, the last request to settle decides. Set when outcome is
+          error and the attempt reached one of these steps.
+
+  model_download:
+    type: event
+    description: >
+      One download of the files of a model, recorded once its engine reports it
+      complete and every file fetched from the network has arrived or failed.
+      Files read from the cache are left out. A download cut short by a crash or
+      by quitting Firefox is lost.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1891685
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2015825
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2063339
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097023
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092192
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D238583
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2063339
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097023
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092192
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    expires: never
+    extra_keys:
+      engine_id:
+        type: string
+        description: The id of the engine the model is downloaded for.
+      purpose:
+        type: string
+        description: >
+          The purpose option of the engine the model is downloaded for,
+          defaulting to its feature id.
+      model_id:
+        type: string
+        description: The model whose files are downloaded.
+      model_revision:
+        type: string
+        description: The revision of the model.
+      outcome:
+        type: string
+        description: >
+          How the download ended: success, error or aborted. error: a file
+          failed. aborted: the caller aborted a file and no file failed.
+      error:
+        type: string
+        description: >
+          The name of the error the last failed file threw, e.g. TypeError. Set
+          when outcome is error.
+      duration:
+        type: quantity
+        description: >
+          Milliseconds from the start of the first file to the end of the last
+          one.
+      files:
+        type: quantity
+        description: How many files were downloaded.
+      bytes:
+        type: quantity
+        description: The total size of the downloaded files, in bytes.
+      failed_files:
+        type: quantity
+        description: How many files failed to download.
+
+  model_deletion:
+    type: event
+    description: >
+      The files of a model are deleted from the model hub's storage.
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1966301
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249218
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    expires: never
+    extra_keys:
+      deleted_by:
+        type: string
+        description: >
+          The engine id or the Firefox component that deleted the model, e.g.
+          denylist, webextensions-uninstall.
+      model_id:
+        type: string
+        description: The model whose files are deleted.
+      model_revision:
+        type: string
+        description: The revision of the model.
+
+  engine_run:
+    type: event
+    description: >
+      One run of an inference engine, recorded when it ends: its purpose,
+      outcome, performance and memory use.
+    extra_keys:
+      flow_id: *flow_id
+      host_process: *host_process
+      cpu_milliseconds:
+        description: >
+          CPU time in milliseconds the engine's process used during the run,
+          across all its threads. Runs that overlap in one process each count
+          the shared time. Set only for a run that returned a response.
+        type: quantity
+      wall_milliseconds:
+        description: The amount of wall time the run request took.
+        type: quantity
+      memory_bytes:
+        description: >
+          An estimate of the private physical memory of the engine's process
+          after the run, in bytes. Set only for a run that returned a response.
+        type: quantity
+      purpose:
+        description: >
+          The product feature the run is for, e.g. link-preview. A feature with
+          several kinds of runs adds the kind after a colon, e.g.
+          memories:index-store. Defaults to the purpose option of the engine,
+          then to its feature id.
+        type: string
+      outcome:
+        description: >
+          How the run ended: success, error, aborted or limited. aborted: the
+          caller aborted the run. limited: a service refused it with HTTP 429.
+        type: string
+      error:
+        description: >
+          The name of the error the run threw, e.g. TypeError, or
+          InferenceProcessCrash when the engine's process died. Set when outcome
+          is error.
+        type: string
+      http_status:
+        description: >
+          The HTTP status of the error response a service refused the run with,
+          e.g. 401, 429, 500. Set only for a run that got one.
+        type: quantity
+      engine_id:
+        type: string
+        description: >
+          Similar to the feature id, but is used to ensure only one engine is created
+          under this name.
+      model_id:
+        type: string
+        description: >
+          The model the engine loaded, e.g. Xenova/all-MiniLM-L6-v2. When its
+          creator named none, Remote Settings or the task's default picks it.
+      backend:
+        type: string
+        description: The backend that is being used, e.g. onnx, onnx-native, llama.cpp
+      device_kind: *device_kind
+      input_tokens:
+        description: The number of tokens in the input, when the backend reports it.
+        type: quantity
+      cached_input_tokens:
+        description: >
+          How many of the input tokens a completions endpoint read from its
+          prompt cache, when it reports it.
+        type: quantity
+      output_tokens:
+        description: The number of tokens generated, for text generation tasks.
+        type: quantity
+      time_to_first_chunk:
+        description: >
+          Milliseconds from the run request being dispatched until the first
+          generated (non-prompt) chunk is received by the consumer. Measured in
+          the parent process end-to-end, so it includes IPC and streaming
+          overhead, and is populated for all streaming backends.
+        type: quantity
+      average_chunk_time:
+        description: >
+          The mean milliseconds elapsed between consecutive generated
+          (non-prompt) chunks for a streamed text generation run. Null when
+          fewer than two generated chunks were produced.
+        type: quantity
+      finish_reason:
+        description: >
+          Why a generation stopped, as its backend reports it, e.g. stop,
+          length, tool_calls or eos. Null when the run threw, or when its stream
+          was cut off before the backend gave a reason.
+        type: string
+      system_memory_mb:
+        description: The total physical system memory in MB.
+        type: quantity
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1992779
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1997016
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2029250
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2016214
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2047026
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2046983
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2058478
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2063339
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097023
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092194
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092192
+    data_reviews:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1992779
+      - https://phabricator.services.mozilla.com/D270909
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2016214
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2046983
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2058478
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097021
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2063339
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2097023
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092194
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=2092192
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    expires: never
+
+model_management:
+  remove_initiated:
+    type: event
+    description: |
+      Recorded when the user clicks on Remove from the three dots next to
+      a model item or the remove button from the model details page
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1947256
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249462
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    extra_keys:
+      extension_ids:
+        description: Ids of the extensions that use this model
+        type: string
+      feature_ids:
+        description: Ids of the engines that are linked to a feature
+        type: string
+      source:
+        description: The location from which the link was clicked e.g., details, list
+        type: string
+      size:
+        description: The size of the model in bytes
+        type: quantity
+      last_used:
+        description: hourse since the model was used
+        type: quantity
+      last_install:
+        description: hourse since the model was installed
+        type: quantity
+      model:
+        description: The id of the model
+        type: string
+      version:
+        description: version of the current model
+        type: string
+    expires: never
+
+  remove_confirmation:
+    type: event
+    description: |
+      Recorded when the user interacts with the
+      panel to confirm removal of model
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1947256
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249462
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    extra_keys:
+      extension_ids:
+        description: Ids of the extensions that use this model
+        type: string
+      feature_ids:
+        description: Ids of the engines that are linked to a feature
+        type: string
+      model:
+        description: The id of the model
+        type: string
+      version:
+        description: version of the current model
+        type: string
+      action:
+        description: The action that was taken by the user, remove or cancel
+        type: string
+    expires: never
+
+  list_item_manage:
+    type: event
+    description: |
+      Recorded when the user clicks on Manage from the three
+      dots next to a model item
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1947256
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249462
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    extra_keys:
+      extension_ids:
+        description: Ids of the extensions that use this model
+        type: string
+      feature_ids:
+        description: Ids of the engines that are linked to a feature
+        type: string
+      model:
+        description: The id of the model
+        type: string
+      version:
+        description: version of the current model
+        type: string
+    expires: never
+
+  model_card_link:
+    type: event
+    description: |
+      Recorded when the user clicks the model card link in the model details
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1947256
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249462
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    extra_keys:
+      extension_ids:
+        description: Ids of the extensions that use this model
+        type: string
+      feature_ids:
+        description: Ids of the engines that are linked to a feature
+        type: string
+      model:
+        description: The id of the model
+        type: string
+      version:
+        description: version of the current model
+        type: string
+    expires: never
+
+  list_view:
+    type: event
+    description: |
+      Recorded when the user views the model management section in Add-ons Manager
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1947256
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249462
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    extra_keys:
+      models:
+        description: Number of models in the list
+        type: quantity
+    expires: never
+
+  details_view:
+    type: event
+    description: |
+      Recorded when the user views the screen with model details in the model management section in Add-ons Manager
+    bugs:
+      - https://bugzilla.mozilla.org/show_bug.cgi?id=1947256
+    data_reviews:
+      - https://phabricator.services.mozilla.com/D249462
+    data_sensitivity:
+      - interaction
+    notification_emails:
+      - firefox-ai-and-ml@mozilla.com
+    extra_keys:
+      extension_ids:
+        description: Ids of the extensions that use this model
+        type: string
+      feature_ids:
+        description: Ids of the engines that are linked to a feature
+        type: string
+      model:
+        description: The id of the model
+        type: string
+      version:
+        description: version of the current model
+        type: string
+    expires: never

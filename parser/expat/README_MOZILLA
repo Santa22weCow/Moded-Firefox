@@ -1,0 +1,9 @@
+The Expat parser is vendored from https://github.com/libexpat/libexpat.
+See moz.yaml for the current in-tree version.
+
+To update run
+
+$ ./mach vendor parser/expat/moz.yaml --stage all
+
+which commits the update, then the local patches. Reword the commits to add
+the bug number.

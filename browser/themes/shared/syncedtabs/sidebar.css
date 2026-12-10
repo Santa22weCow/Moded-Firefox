@@ -1,0 +1,388 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/* These styles are intended to mimic XUL trees and the XUL search box. */
+
+:root {
+  height: 100%;
+  box-sizing: border-box;
+  font: message-box;
+  background-color: Field;
+  color: FieldText;
+  user-select: none;
+}
+
+body {
+  margin: 0;
+  height: 100%;
+}
+
+/* The content-container holds the non-scrollable header and the scrollable
+   content area.
+*/
+.content-container {
+  display: flex;
+  flex-flow: column;
+  height: 100%;
+}
+
+/* The content header is not scrollable */
+.content-header {
+  flex: 0 1 auto;
+}
+
+/* The main content area is scrollable and fills the rest of the area */
+.content-scrollable {
+  flex: 1 1 auto;
+  overflow: auto;
+}
+
+.emptyListInfo {
+  cursor: default;
+  padding: 3em 1em;
+  text-align: center;
+}
+
+.list,
+.item-tabs-list {
+  display: flex;
+  flex-flow: column;
+  flex-grow: 1;
+}
+
+.item.client {
+  opacity: 1;
+  max-height: unset;
+  display: unset;
+}
+
+.item.client.closed .item-tabs-list {
+  display: none;
+}
+
+.item {
+  display: inline-block;
+  opacity: 1;
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  outline: none;
+}
+
+.item.selected > .item-title-container {
+  background-color: -moz-cellhighlight;
+  color: -moz-cellhighlighttext;
+}
+
+.item.selected:focus > .item-title-container {
+  background-color: SelectedItem;
+  color: SelectedItemText;
+}
+
+.item.client .item-twisty-container {
+  min-width: var(--icon-size-xsmall);
+  height: var(--icon-size-xsmall);
+  background-image: url("chrome://global/skin/icons/arrow-down-12.svg");
+  -moz-context-properties: fill, fill-opacity;
+  fill: currentColor;
+  fill-opacity: 1;
+}
+
+.item.client.closed .item-twisty-container {
+  background-image: url("chrome://global/skin/icons/arrow-right-12.svg");
+}
+
+.item.client.closed .item-twisty-container:dir(rtl) {
+  background-image: url("chrome://global/skin/icons/arrow-left-12.svg");
+}
+
+.client .item.tab > .item-title-container {
+  /* Prefer pixels over space tokens in platform code */
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-inline-start: 35px;
+}
+
+.item.tab > .item-title-container {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-inline-start: 20px;
+}
+
+.item.client[clientType] > .item-title-container > .item-icon-container {
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+.item.client[clientType="phone"] > .item-title-container > .item-icon-container {
+  background-image: url("chrome://browser/skin/device-phone.svg");
+}
+
+.item.client[clientType="tablet"] > .item-title-container > .item-icon-container {
+  background-image: url("chrome://browser/skin/device-tablet.svg");
+}
+
+.item.client[clientType="desktop"] > .item-title-container > .item-icon-container {
+  background-image: url("chrome://browser/skin/device-desktop.svg");
+}
+
+.item.client[clientType="tv"] > .item-title-container > .item-icon-container {
+  background-image: url("chrome://browser/skin/device-tv.svg");
+}
+
+.item.client[clientType="vr"] > .item-title-container > .item-icon-container {
+  background-image: url("chrome://browser/skin/device-vr.svg");
+}
+
+.item.tab > .item-title-container > .item-icon-container {
+  background-image: url("chrome://global/skin/icons/defaultFavicon.svg");
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+.item-icon-container {
+  min-width: var(--icon-size);
+  max-width: var(--icon-size);
+  min-height: var(--icon-size);
+  max-height: var(--icon-size);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-inline: 5px;
+  background-size: var(--icon-size) var(--icon-size);
+  background-size: contain;
+  background-repeat: no-repeat;
+  background-position: center;
+}
+
+.item-title-container {
+  display: flex;
+  flex-flow: row;
+  overflow: hidden;
+  flex-grow: 1;
+  align-items: center;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding: 4px;
+}
+
+.item-title {
+  flex-grow: 1;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  margin: 1px 0 0;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-inline-end: 6px;
+  line-height: 1.3;
+  cursor: default;
+}
+
+.item[hidden] {
+  opacity: 0;
+  max-height: 0;
+  transition:
+    opacity 150ms ease-in-out,
+    max-height 150ms ease-in-out 150ms;
+}
+
+.item.empty .item-title-container {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  color: #aeaeae;
+}
+
+.client .item.empty > .item-title-container {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-inline-start: 35px;
+}
+
+.sync-state > p {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-inline: 10px;
+}
+
+.text-link {
+  color: var(--link-color);
+  cursor: pointer;
+}
+
+.text-link:hover {
+  text-decoration: underline;
+}
+
+.text-link,
+.text-link:focus {
+  margin: 0;
+  padding: 0;
+  border: 0;
+}
+
+.deck .sync-state {
+  display: none;
+  opacity: 0;
+  transition: opacity 1.5s;
+  border-top: 1px solid var(--border-color-deemphasized);
+}
+
+.deck .sync-state.tabs-container {
+  border-top: 0;
+}
+
+.deck .sync-state.selected {
+  display: unset;
+  opacity: 1;
+}
+
+.deck .syncIllustration,
+.deck .syncIllustrationIssue {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  height: 174px;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin: 38px 8px 15px;
+  background-position: center;
+  background-repeat: no-repeat;
+  background-size: contain;
+}
+
+.deck .syncIllustration {
+  background-image: url(chrome://browser/skin/fxa/sync-illustration.svg);
+}
+
+.deck .syncIllustrationIssue {
+  background-image: url(chrome://browser/skin/fxa/sync-illustration-issue.svg);
+}
+
+.deck .instructions {
+  text-align: center;
+  color: var(--text-color-deemphasized);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding: 0 11px;
+  max-width: 15em;
+  margin: 0 auto;
+}
+
+.deck .button {
+  display: block;
+  background-color: var(--button-background-color-primary);
+  color: var(--button-text-color-primary);
+  border: 0;
+  border-radius: var(--button-border-radius);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin: 15px auto;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding: 8px;
+  text-shadow: none;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  width: calc(100% - 22px);
+  max-width: var(--size-layout-small);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  overflow: hidden;
+}
+
+.deck .button:hover {
+  background-color: var(--button-background-color-primary-hover);
+  color: var(--button-text-color-primary-hover);
+}
+
+.deck .button:hover:active {
+  background-color: var(--button-background-color-primary-active);
+  color: var(--button-text-color-primary-active);
+}
+
+@media (forced-colors: requested) {
+  .deck .button {
+    border: var(--border-width) solid var(--button-border-color-primary);
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    padding: calc(8px - var(--border-width));
+  }
+
+  .deck .button:hover {
+    border-color: var(--button-border-color-primary-hover);
+  }
+
+  .deck .button:hover:active:not(:disabled) {
+    border-color: var(--button-border-color-primary-active);
+  }
+}
+
+.sidebar-search-container {
+  display: flex;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding: 4px;
+}
+
+.sidebar-search-container:not(.selected) {
+  display: none;
+}
+
+.tabsFilter {
+  flex: 1;
+  margin: var(--space-xsmall);
+}
+
+/* Themed sidebars */
+
+:root[lwt-sidebar] {
+  background-color: var(--sidebar-background-color);
+  color: var(--sidebar-text-color);
+  scrollbar-color: light-dark(rgba(204, 204, 204, 0.5), rgba(249, 249, 250, 0.4)) light-dark(rgba(230, 230, 235, 0.5), rgba(20, 20, 25, 0.3));
+  color-scheme: light;
+}
+
+:root[lwt-sidebar="dark"] {
+  color-scheme: dark;
+}
+
+:root[lwt-sidebar] .item.selected > .item-title-container {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  background-color: light-dark(hsla(0, 0%, 80%, 0.3), rgba(249, 249, 250, 0.1));
+  color: inherit;
+}
+
+:root[lwt-sidebar-highlight] .item.selected:focus > .item-title-container {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  background-color: var(--lwt-sidebar-highlight-background-color);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  color: var(--lwt-sidebar-highlight-text-color);
+}
+
+/* Platform specific styling */
+@media (-moz-platform: macos) {
+  :root {
+    /* let the -moz-appearance of the sidebar shine through */
+    background-color: transparent;
+  }
+
+  .item-title-container {
+    box-sizing: border-box;
+    align-items: center;
+    height: var(--size-item-medium);
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens -- OS-specific value */
+    font-size: 12px;
+  }
+
+  .item-title {
+    margin: 0;
+  }
+}
+
+@media (-moz-platform: windows) {
+  .client .item.tab > .item-title-container {
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    padding-inline-start: 26px;
+  }
+
+  .item.tab > .item-title-container {
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    padding-inline-start: 14px;
+  }
+
+  .item-icon-container {
+    min-width: var(--icon-size);
+    max-width: var(--icon-size);
+    min-height: var(--icon-size);
+    max-height: var(--icon-size);
+    /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+    margin-inline-end: 5px;
+    background-size: var(--icon-size) var(--icon-size);
+    background-repeat: no-repeat;
+    background-position: center;
+  }
+}

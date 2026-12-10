@@ -1,0 +1,85 @@
+{
+  "background": {
+    "color": {
+      "value": {
+        "light": "#f8f8fa",
+        "dark": "rgb(35, 34, 43)",
+        "forcedColors": "Canvas"
+      }
+    }
+  },
+  "border": {
+    "color": {
+      "value": {
+        "default": "color-mix(in srgb, currentColor 41%, transparent)",
+        "forcedColors": "CanvasText"
+      }
+    }
+  },
+  "header": {
+    "background": {
+      "color": {
+        "value": {
+          "forcedColors": "AccentColor",
+          "brand": {
+            "light": "{color.gray.20}",
+            "dark": "{color.gray.70}"
+          },
+          "platform": {
+            "default": "color-mix(in srgb, currentColor 10%, transparent)"
+          },
+          "nova": {
+            "value": {
+              "brand": {
+                "light": "{color.gray.20}",
+                "dark": "{color.gray.60}"
+              }
+            }
+          }
+        }
+      }
+    },
+    "text": {
+      "color": {
+        "@base": {
+          "value": {
+            "default": "{text.color.@base}",
+            "forcedColors": "AccentColorText"
+          }
+        }
+      }
+    }
+  },
+  "row": {
+    "background": {
+      "color": {
+        "@base": {
+          "value": "{background.color.canvas}"
+        },
+        "alternate": {
+          "comment": "TODO Bug 1821203 - Gray use needs to be consolidated",
+          "value": {
+            "forcedColors": "{background.color.canvas}",
+            "brand": {
+              "light": "#f0f0f4",
+              "dark": "{color.gray.80}"
+            },
+            "platform": {
+              "light": "rgba(0, 0, 0, 0.05)",
+              "dark": "rgba(255, 255, 255, 0.05)"
+            },
+            "nova": {
+              "comment": "Maintain the brand/platform split",
+              "value": {
+                "brand": {
+                  "light": "{color.gray.20}",
+                  "dark": "{color.gray.65}"
+                }
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+}

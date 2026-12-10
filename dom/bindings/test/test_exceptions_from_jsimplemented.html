@@ -1,0 +1,61 @@
+<!DOCTYPE HTML>
+<html>
+<!--
+https://bugzilla.mozilla.org/show_bug.cgi?id=923010
+-->
+<head>
+  <meta charset="utf-8">
+  <title>Test for Bug 923010</title>
+  <script src="/tests/SimpleTest/SimpleTest.js"></script>
+  <link rel="stylesheet" type="text/css" href="/tests/SimpleTest/test.css"/>
+  <script type="application/javascript">
+
+  async function test() {
+    try {
+      /** Test for Bug 923010 */
+      var conn = new RTCPeerConnection();
+
+      // Must pass either an sdpMid or sdpMLineIndex, otherwise this throws.
+      // We're not interested in testing the RTCIceCandidate c'tor, we're
+      // interested in testing whether a promise failure (from addIceCandidate)
+      // has the desired information.
+      var candidate = new RTCIceCandidate({candidate: "x", sdpMid: "foo" });
+      try {
+        await conn.addIceCandidate(candidate);
+        ok(false, "addIceCandidate succeeded when it should have failed");
+      } catch (reason) {
+        is(reason.lineNumber, 24, "Rejection should be from the correct line");
+        is(reason.message,
+          "No remoteDescription.",
+          "Should have the rejection we expect");
+      }
+
+      conn.close();
+      try {
+        conn.addTransceiver("audio");
+        ok(false, "That call to addTransceiver should have thrown");
+      } catch (e) {
+        is(e.lineNumber, 35, "Exception should be from the correct line");
+        is(e.message,
+          "Peer connection is closed",
+          "Should have the exception we expect");
+      }
+    } catch (reason) {
+      ok(false, "unexpected error: " + reason);
+    }
+  }
+
+  test();
+
+  </script>
+</head>
+<body>
+<a target="_blank" href="https://bugzilla.mozilla.org/show_bug.cgi?id=923010">Mozilla Bug 923010</a>
+<p id="display"></p>
+<div id="content" style="display: none">
+
+</div>
+<pre id="test">
+</pre>
+</body>
+</html>

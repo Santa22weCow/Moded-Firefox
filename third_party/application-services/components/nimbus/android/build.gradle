@@ -1,0 +1,40 @@
+apply from: "$appServicesRootDir/build-scripts/component-common.gradle"
+
+ext {
+    gleanNamespace = "mozilla.telemetry.glean"
+    gleanYamlFiles = ["${project.projectDir}/../metrics.yaml", "${project.projectDir}/../pings.yaml"]
+}
+apply plugin: "org.mozilla.telemetry.glean-gradle-plugin"
+
+configurations {
+    mockitoAgent
+}
+
+android {
+    namespace = 'org.mozilla.experiments.nimbus'
+
+    testOptions {
+        unitTests.all {
+            jvmArgs "-javaagent:${configurations.mockitoAgent.asPath}"
+        }
+    }
+}
+
+dependencies {
+    api project(":remotesettings")
+
+    implementation libs.androidx.annotation
+    implementation libs.androidx.core
+    implementation libs.kotlinx.coroutines
+    implementation libs.mozilla.glean
+
+    testImplementation libs.androidx.test.core
+    testImplementation libs.androidx.work.testing
+    testImplementation libs.mockito
+    mockitoAgent(libs.mockito) {
+        transitive = false
+    }
+    testImplementation libs.mozilla.glean.forUnitTests
+}
+
+ext.configureUniFFIBindgen("nimbus")

@@ -1,0 +1,29 @@
+From: Dan Baker <dbaker@mozilla.com>
+Date: Tue, 27 Aug 2024 14:09:00 -0600
+Subject: Bug 1912989 - (fix-2360208f7d) Removed build command causing failure.
+ - moz.build file updates
+
+Mercurial Revision: https://hg.mozilla.org/mozilla-central/rev/fd4bc7427678a45283f0f56418ee2c70fac711e6
+---
+ .gn | 8 +++++---
+ 1 file changed, 5 insertions(+), 3 deletions(-)
+
+diff --git a/.gn b/.gn
+index e6c204e288..e4e797a778 100644
+--- a/.gn
++++ b/.gn
+@@ -41,9 +41,11 @@ no_check_targets = [
+ exec_script_allowlist = build_dotfile_settings.exec_script_allowlist +
+                         [ "//build_overrides/build.gni" ]
+ 
+-expand_directory_allowlist = build_dotfile_settings.expand_directory_allowlist
+-
+-export_compile_commands = [ "*" ]
++# Normally, we'd use 'if (!build_with_mozilla)', but that flag isn't
++# available yet.
++#expand_directory_allowlist = build_dotfile_settings.expand_directory_allowlist
++#
++#export_compile_commands = [ "*" ]
+ 
+ default_args = {
+   # Webrtc does not support component builds because we are not using the

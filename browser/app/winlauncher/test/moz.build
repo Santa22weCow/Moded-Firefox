@@ -1,0 +1,25 @@
+# This Source Code Form is subject to the terms of the Mozilla Public
+# License, v. 2.0. If a copy of the MPL was not distributed with this
+# file, You can obtain one at http://mozilla.org/MPL/2.0/.
+
+DisableStlWrapping()
+
+GeckoCppUnitTests(
+    [
+        "TestCrossProcessWin",
+        "TestSafeThreadLocal",
+        "TestSameBinary",
+    ],
+    linkage=None,
+)
+
+LOCAL_INCLUDES += [
+    "/browser/app/winlauncher",
+]
+
+OS_LIBS += [
+    "advapi32",
+    "ntdll",
+]
+
+WIN32_WIDE_ENTRY = True

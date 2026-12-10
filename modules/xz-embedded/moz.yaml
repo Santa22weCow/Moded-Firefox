@@ -1,0 +1,84 @@
+schema: 1
+
+bugzilla:
+  product: Toolkit
+  component: Application Update
+
+origin:
+  name: xz embedded
+  description: https://tukaani.org/xz/embedded.html
+
+  url: https://tukaani.org/xz/embedded.html
+
+  release: 52f2742ffcc8e19ad8fed94c03b8b16337b28bd0 (2026-11-20T15:33:06Z).
+  revision: 52f2742ffcc8e19ad8fed94c03b8b16337b28bd0
+
+  license: 0BSD
+  license-file: COPYING
+
+updatebot:
+  maintainer-phab: "#application-update-reviewers"
+  maintainer-bz: spohl.mozilla.bugs@gmail.com
+  fuzzy-query: "'xpcshell | 'browser-chrome !geckoview !trainhop !-vt !uipc !a11y !standalone !nofis !msix"
+  fuzzy-paths:
+    - toolkit/mozapps/update/tests
+  tasks:
+    - type: vendoring
+      enabled: true
+      frequency: every
+
+vendoring:
+  url: https://github.com/tukaani-project/xz-embedded
+  source-hosting: github
+  tracking: commit
+
+  exclude:
+    - "**"
+
+  include:
+    - COPYING
+    - userspace/xz_config.h
+    - linux/include/linux/xz.h
+    - linux/lib/xz/xz_private.h
+    - linux/lib/xz/xz_lzma2.h
+    - linux/lib/xz/xz_stream.h
+    - linux/lib/xz/xz_crc32.c
+    - linux/lib/xz/xz_crc64.c
+    - linux/lib/xz/xz_dec_bcj.c
+    - linux/lib/xz/xz_dec_stream.c
+    - linux/lib/xz/xz_dec_lzma2.c
+
+  stages:
+    - name: fetch
+      actions:
+        - action: fetch
+        - action: move-file
+          from: '{vendor_dir}/userspace/xz_config.h'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/include/linux/xz.h'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_private.h'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_lzma2.h'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_stream.h'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_crc32.c'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_crc64.c'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_dec_bcj.c'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_dec_stream.c'
+          to: '{vendor_dir}/src/'
+        - action: move-file
+          from: '{vendor_dir}/linux/lib/xz/xz_dec_lzma2.c'
+          to: '{vendor_dir}/src/'

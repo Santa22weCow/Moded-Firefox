@@ -1,0 +1,51 @@
+schema: 1
+
+bugzilla:
+  product: Core
+  component: js-ctypes
+
+origin:
+  name: libffi
+  description: A portable foreign-function interface library
+  url: http://sourceware.org/libffi
+
+  release: v3.8.3 (2026-12-04T07:59:14-05:00).
+  revision: v3.8.3
+
+  license: MIT
+  license-file: LICENSE
+
+updatebot:
+  maintainer-phab: "#spidermonkey-reviewers"
+  maintainer-bz: sphink@gmail.com
+  fuzzy-query: "'xpcshell | 'mochitest-chrome-1proc !nofis !msix !-dc !headless !swr !a11y !gpu !standalone"
+  fuzzy-paths:
+    - toolkit/components/ctypes
+  tasks:
+    - type: vendoring
+      enabled: true
+      frequency: every
+
+vendoring:
+  url: https://github.com/libffi/libffi
+  source-hosting: github
+  tracking: tag
+
+  exclude:
+    - "**"
+
+  include:
+    - include/**
+    - src/**
+
+  keep:
+    - LICENSE
+    - README.md
+    - fficonfig.h.in
+    - x86-ffi-call-int-asan.patch
+
+  stages:
+    - name: fetch
+    - name: patches
+      patches:
+        - x86-ffi-call-int-asan.patch

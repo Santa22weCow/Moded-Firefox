@@ -1,0 +1,270 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+@import "chrome://global/skin/global.css";
+
+hr {
+  border-style: solid none none none;
+  border-color: var(--panel-separator-color);
+  margin: var(--panel-separator-margin);
+}
+
+#ipprotection-content-wrapper {
+  --panel-subview-body-padding-inline: 0;
+  display: flex;
+  flex-direction: column;
+  margin-inline: var(--space-small);
+
+  hr {
+    margin-block-end: var(--space-small);
+  }
+}
+
+ipprotection-status-card {
+  margin-block-end: var(--space-small);
+}
+
+.vpn-top-content {
+  margin-block-start: var(--space-small);
+  moz-button {
+    --button-padding: var(--space-small);
+  }
+}
+
+.vpn-bottom-content {
+  display: flex;
+  flex-direction: column;
+  margin-block-start: var(--space-xsmall);
+  moz-button {
+    --button-content-alignment: start;
+    --button-font-weight: var(--font-weight);
+    --button-padding: var(--space-small);
+    --focus-outline-offset: calc(-1 * var(--focus-outline-width));
+    width: 100%;
+  }
+
+  bandwidth-usage,
+  .unlimited-bandwidth {
+    margin: var(--space-large) var(--space-small) var(--space-medium);
+    color: var(--text-color-deemphasized);
+  }
+}
+
+.vpn-title {
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+  padding-top: var(--space-large);
+  padding-bottom: var(--space-xsmall);
+  margin-block: 0;
+}
+
+.vpn-subtitle {
+  margin: 0;
+}
+
+.vpn-description {
+  ul {
+    padding-inline-start: var(--space-large);
+  }
+
+  li {
+    display: flex;
+    align-items: center;
+    gap: var(--space-small);
+    padding-block-start: var(--space-medium);
+
+    > span {
+      flex: 1;
+    }
+
+    &:last-of-type {
+      padding-block-end: var(--space-xlarge);
+    }
+
+    &.with-icon::before {
+      content: "";
+      display: inline-block;
+      width: var(--icon-size-small);
+      height: var(--icon-size-small);
+      flex-shrink: 0;
+      background-size: contain;
+      background-repeat: no-repeat;
+      background-position: center;
+      -moz-context-properties: fill;
+      fill: currentColor;
+    }
+  }
+}
+
+.vpn-button {
+  display: block;
+  padding-top: var(--space-medium);
+}
+
+#unauthenticated-vpn-title {
+  font-size: var(--font-size-heading-xlarge);
+}
+
+#unauthenticated-vpn-content {
+  display: flex;
+  flex-direction: column;
+  padding-block-start: 0;
+  padding-block-end: var(--space-small);
+  padding-inline-start: var(--space-large);
+  padding-inline-end: var(--space-large);
+}
+
+#unauthenticated-vpn-img {
+  width: max-content;
+  align-self: center;
+  margin-block-start: var(--space-large);
+  margin-block-end: var(--space-large);
+}
+
+#unauthenticated-vpn-message {
+  margin: 0;
+  padding-inline-start: 0;
+  list-style: none;
+}
+
+#upgrade-vpn-description {
+  color: var(--text-color-deemphasized);
+}
+
+#unauthenticated-private-location::before {
+  background-image: url("chrome://browser/skin/notification-icons/geo.svg");
+}
+
+#unauthenticated-site-rules::before {
+  background-image: url("chrome://browser/content/ipprotection/assets/vpn-website-rules-icon.svg");
+}
+
+#unauthenticated-choose-location::before {
+  background-image: url("chrome://global/skin/icons/defaultFavicon.svg");
+}
+
+#unauthenticated-get-started {
+  --button-padding: var(--space-medium);
+  margin: 0 auto;
+  width: var(--size-layout-small);
+}
+
+#unauthenticated-footer {
+  margin-block-start: var(--space-medium);
+  margin-block-end: var(--space-medium);
+  color: var(--text-color-deemphasized);
+  text-align: center;
+}
+
+ipprotection-message-bar.vpn-top-content {
+  margin-block-start: 0;
+  margin-block-end: var(--space-small);
+}
+
+#enrolling-container {
+  border: var(--border-width) solid var(--border-color-deemphasized);
+  border-radius: var(--border-radius-medium);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-large);
+  padding: var(--space-medium);
+}
+
+.skeleton {
+  background-color: light-dark(var(--color-black-alpha-10), var(--color-white-alpha-20));
+}
+
+.skeleton-title {
+  height: 1lh;
+  width: var(--size-layout-xsmall);
+  border-radius: var(--space-xxsmall);
+  margin-block-start: var(--space-xsmall);
+}
+
+.skeleton-line {
+  height: var(--size-item-xsmall);
+  width: var(--size-layout-small);
+  border-radius: var(--space-xxsmall);
+  margin: var(--space-medium);
+}
+
+.skeleton-line-thick {
+  height: var(--button-min-height);
+  width: 100%;
+  padding-block: var(--space-xsmall);
+  border-radius: var(--border-radius-circle);
+
+  &.skeleton-line-outer {
+    margin-block: var(--space-small);
+  }
+}
+
+#site-exclusion-control {
+  display: flex;
+
+  padding: var(--space-medium);
+}
+
+#site-exclusion-toggle {
+  flex: 1;
+
+  > [slot="description"] {
+    /* Add space equivalent to the size of the icon in the row above
+     * var(--icon-size-small) is the width of the icon
+     * var(--space-small) is the gap between the icon and the label
+     */
+    padding-inline-start: var(--icon-size-small);
+    margin-inline-start: var(--space-small);
+    display: inline-block;
+  }
+}
+
+#site-inclusion-prompt {
+  margin-block-end: var(--space-small);
+}
+
+#site-rules-control {
+  margin-block-end: var(--space-xsmall);
+}
+
+#vpn-location-button {
+  width: 100%;
+  --button-padding: var(--space-small);
+  margin-block-end: var(--space-xsmall);
+
+  &::part(moz-button-label) {
+    width: 100%;
+  }
+}
+
+.location-btn-content {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: var(--space-medium);
+  width: 100%;
+
+  span {
+    grid-column: 2;
+    text-align: center;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .arrow-icon {
+    grid-column: 3;
+    justify-self: end;
+    -moz-context-properties: fill, fill-opacity, stroke;
+    fill: currentColor;
+  }
+
+  :-moz-locale-dir(rtl) & .arrow-icon {
+    scale: -1 1;
+  }
+}
+
+#continue-without-vpn-button {
+  margin-block-start: var(--space-small);
+}

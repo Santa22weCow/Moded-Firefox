@@ -1,0 +1,247 @@
+# Code review context rules for the Firefox repository.
+#
+# Authoring guide:
+#   https://source.firefox.dev/docs/ai-agent-tools/code-review-context.html
+#
+# Validate locally before landing changes:
+#   ./mach lint review-context.toml
+
+version = 1
+
+# Front-end conventions: HTML, JS, SVG for desktop browser chrome,
+# toolkit UI, and devtools. Loaded whenever a patch touches desktop front-end
+# source, excluding test-only changes.
+[[rules]]
+name = "Firefox desktop frontend"
+description = "Front-end conventions for browser chrome, toolkit UI, and devtools (HTML, JS, SVG)."
+when = { any_file = { include = [
+  "browser/**",
+  "toolkit/**",
+  "devtools/**",
+], exclude = [
+  "**/test/**",
+  "**/tests/**",
+], ext = [
+  ".js",
+  ".mjs",
+  ".html",
+  ".xhtml",
+  ".svg",
+] } }
+load = [
+  { type = "file", path = ".claude/skills/desktop-frontend/SKILL.md" },
+]
+
+[[rules]]
+name = "Reusable components and design system"
+description = "Component APIs, consumer compatibility, design tokens, CSS, and review evidence for shared widgets and the design system."
+when = { any_file = { include = [
+  "toolkit/content/widgets/**",
+  "toolkit/content/tests/widgets/**",
+  "toolkit/themes/shared/design-tokens-*.css",
+  "toolkit/themes/shared/design-system/**",
+] } }
+load = [
+  { type = "file", path = ".claude/skills/recomp-frontend-review/SKILL.md" },
+  { type = "file", path = ".claude/skills/recomp-frontend-review/references/runsheet.md" },
+]
+
+# CSS guidelines for devtools stylesheets, which the desktop-theme rule
+# doesn't cover. Excludes test-only changes.
+[[rules]]
+name = "DevTools CSS"
+description = "General CSS conventions for devtools stylesheets."
+when = { any_file = { include = [
+  "devtools/**/*.css",
+], exclude = [
+  "**/test/**",
+  "**/tests/**",
+] } }
+load = [
+  { type = "file", path = "docs/code-quality/coding-style/css_guidelines.md" },
+]
+
+# Desktop theme: stylesheets under browser/ and toolkit/, built-in theme
+# manifests and design-token files, excluding test-only changes and webcompat
+# site interventions. On design-system files it fires alongside the
+# design-system rule.
+[[rules]]
+name = "Desktop theme colors, layout and design tokens"
+description = "Color, high-contrast, dark-mode, layout and design-token checks for front-end stylesheets, theme manifests and token files."
+when = { any_file = { include = [
+  "browser/**/*.css",
+  "browser/**/*.scss",
+  "toolkit/**/*.css",
+  "browser/themes/addons/**/manifest*.json",
+  "**/*.tokens.json",
+], exclude = [
+  "**/test/**",
+  "**/tests/**",
+  "browser/extensions/webcompat/**",
+] } }
+load = [
+  { type = "file", path = "docs/code-quality/coding-style/css_guidelines.md" },
+  { type = "file", path = ".claude/skills/desktop-theme/SKILL.md" },
+  { type = "file", path = ".claude/skills/desktop-theme-colors/SKILL.md" },
+  { type = "file", path = ".claude/skills/desktop-theme-colors/references/system-color-pairs.md" },
+  { type = "file", path = ".claude/skills/desktop-theme-layout/SKILL.md" },
+  { type = "file", path = ".claude/skills/desktop-theme-tokens/SKILL.md" },
+]
+
+# Web-standard implementation: native code behind WebIDL interfaces. Triggered
+# when a patch touches both a .webidl file and at least one native (.h/.cpp) file.
+[[rules]]
+name = "Gecko WebIDL / web standard implementation"
+description = "Guidance for implementing WebIDL interfaces and their native (C++/C/Rust) backing code."
+when = { all = [
+  { any_file = { ext = [
+    ".webidl",
+  ] } },
+  { any_file = { ext = [
+    ".h",
+    ".cpp",
+  ] } },
+] }
+load = [
+  { type = "file", path = ".claude/skills/gecko-web-standard-implementation/SKILL.md" },
+]
+
+# JavaScript Engine: Triggered when doing work in the JavaScript Engine.
+[[rules]]
+name = "JavaScript Engine"
+description = "Guidance for reviewing JavaScript engine code"
+when = { any_file = { include = [
+  "js/**",
+], ext = [
+  ".js",
+  ".cpp",
+  ".h",
+] } }
+load = [
+  { type = "file", path = ".claude/skills/js-review/SKILL.md" },
+]
+
+# WebRender: Triggered when a patch touches WebRender source code.
+[[rules]]
+name = "WebRender"
+description = "Guidance for reviewing WebRender code"
+when = { any_file = { include = [
+  "gfx/wr/**",
+], ext = [
+  ".rs",
+] } }
+load = [
+  { type = "file", path = "gfx/wr/webrender/doc/code-review.md" },
+]
+
+# Necko: Triggered when a patch touches Necko source code.
+[[rules]]
+name = "Necko"
+description = "Guidance for reviewing Necko code"
+when = { any_file = { include = [
+  "netwerk/**",
+], ext = [
+  ".h",
+  ".cpp",
+  ".rs",
+  ".idl",
+  ".ipdl",
+  ".ipdlh",
+  ".js",
+  ".mjs",
+  ".toml",
+] } }
+load = [
+  { type = "file", path = ".claude/skills/necko-review/SKILL.md" },
+]
+
+[[rules]]
+name = "Android"
+description = "Guidance for reviewing code in Android modules"
+when = { any_file = { include = [
+  "mobile/android/**",
+], ext = [
+  ".kt",
+  ".java",
+  ".xml",
+  ".yaml",
+] } }
+load = [
+  { type = "file", path = "mobile/android/docs/review/code-review.md" },
+]
+
+# Media: Triggered when a patch touches dom/media source code.
+[[rules]]
+name = "dom/media"
+description = "dom/media review checklists: threading, async lifecycle, IPC, memory safety and spec correctness"
+when = { any_file = { include = [
+  "dom/media/**",
+], exclude = [
+  "dom/media/gmp/rlz/**",
+  "dom/media/gmp/widevine-adapter/content_decryption_module*",
+  "dom/media/platforms/ffmpeg/ffmpeg[0-9]*/**",
+  "dom/media/platforms/ffmpeg/libav[0-9]*/**",
+  "dom/media/webrtc/transport/third_party/**",
+], ext = [
+  ".c",
+  ".cc",
+  ".cpp",
+  ".h",
+  ".ipdl",
+  ".ipdlh",
+  ".mm",
+  ".rs",
+] } }
+load = [
+  { type = "file", path = "dom/media/docs/review/threading.md" },
+  { type = "file", path = "dom/media/docs/review/async-lifecycle.md" },
+  { type = "file", path = "dom/media/docs/review/ipc.md" },
+  { type = "file", path = "dom/media/docs/review/memory-safety.md" },
+  { type = "file", path = "dom/media/docs/review/spec-correctness.md" },
+]
+
+# Performance testing: Triggered when a patch touches perftest harnesses,
+# perf task kinds, perfdocs or the mach try perf selector.
+[[rules]]
+name = "Performance testing"
+description = "Perftest review checklist and the python unit tests that cover perftest changes."
+when = { any_file = { include = [
+  "testing/raptor/**",
+  "testing/talos/**",
+  "testing/perfdocs/**",
+  "testing/performance/**",
+  "testing/condprofile/**",
+  "testing/mozbase/mozproxy/**",
+  "testing/mozharness/mozharness/mozilla/testing/raptor.py",
+  "testing/mozharness/mozharness/mozilla/testing/talos.py",
+  "python/mozperftest/**",
+  "tools/tryselect/selectors/perf.py",
+  "tools/tryselect/selectors/perfselector/**",
+  "taskcluster/kinds/browsertime/**",
+  "taskcluster/kinds/talos/**",
+  "taskcluster/kinds/perftest/**",
+  "taskcluster/gecko_taskgraph/transforms/perftest.py",
+  "taskcluster/gecko_taskgraph/transforms/test/raptor.py",
+] } }
+load = [
+  { type = "file", path = ".claude/skills/perftest-review/references/checklist.md" },
+]
+
+# Taskgraph: transforms, kinds and taskgraph config. Scripts, docker images and tests are excluded.
+[[rules]]
+name = "Taskgraph"
+description = "Review guidance for gecko_taskgraph and android_taskgraph transforms, kind YAML and taskgraph config."
+when = { any_file = { include = [
+  "taskcluster/**",
+], exclude = [
+  "taskcluster/scripts/**",
+  "taskcluster/docker/**",
+  "taskcluster/test/**",
+  "taskcluster/**/test/**",
+], ext = [
+  ".py",
+  ".yml",
+] } }
+load = [
+  { type = "file", path = ".claude/skills/taskgraph-review/SKILL.md" },
+]

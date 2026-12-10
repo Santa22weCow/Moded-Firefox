@@ -1,0 +1,152 @@
+/* Any copyright is dedicated to the Public Domain.
+ * http://creativecommons.org/publicdomain/zero/1.0/ */
+
+"use strict";
+
+const { GENERATE_AITAB } = ChromeUtils.importESModule(
+  "moz-src:///browser/components/aiwindow/models/Tools.sys.mjs"
+);
+
+const CHAT_URL = "https://example.org/only-mentioned-in-chat";
+const SMART_PAGE_URL = "about:smartpage?page=some_page";
+
+const tabUrl = index => `https://example.com/?tab=${index}`;
+
+describe("when selecting URLs to build an AITab", () => {
+  const page = useSharedAITabWindow({ engine: true });
+
+  describe("from the tab context menu", () => {
+    async function createAITabFromTabMenu(urlsOldestFirst) {
+      const tabs = await openTabsOldestFirst(page.win, urlsOldestFirst);
+      await selectTabs(page.win, tabs);
+      const menu = await openTabContextMenu(page.win, tabs.at(-1));
+      return activateAndWaitForAITabCreation(page.win, () =>
+        activateItemAndWait(
+          menu,
+          page.win.document.getElementById("context_createAITab")
+        )
+      );
+    }
+
+    it("should list the selected tabs newest first", async () => {
+      const tab = await createAITabFromTabMenu([
+        tabUrl(0),
+        tabUrl(1),
+        tabUrl(2),
+      ]);
+      await assertAITabCreatedFrom(
+        tab,
+        [tabUrl(2), tabUrl(1), tabUrl(0)],
+        page.engine
+      );
+    });
+
+    it("should drop selected tabs that are not web pages", async () => {
+      // should ignore about:robots
+      const tab = await createAITabFromTabMenu([
+        "about:robots",
+        tabUrl(0),
+        tabUrl(1),
+      ]);
+      await assertAITabCreatedFrom(tab, [tabUrl(1), tabUrl(0)], page.engine);
+    });
+
+    it("should list a page open in two selected tabs once", async () => {
+      // should ignore the repeated tabUrl(0)
+      const tab = await createAITabFromTabMenu([
+        tabUrl(0),
+        tabUrl(1),
+        tabUrl(0),
+      ]);
+      await assertAITabCreatedFrom(tab, [tabUrl(0), tabUrl(1)], page.engine);
+    });
+
+    it("should drop about:smartpage without a page name", async () => {
+      const tab = await createAITabFromTabMenu([
+        tabUrl(0),
+        SMART_PAGE_URL,
+        "about:smartpage",
+      ]);
+      await assertAITabCreatedFrom(
+        tab,
+        [SMART_PAGE_URL, tabUrl(0)],
+        page.engine
+      );
+    });
+  });
+
+  describe("from the chat", () => {
+    it("should use a URL from the chat message after a tab was mentioned", async () => {
+      const mentionedTabUrl = tabUrl(0);
+      await openTabsOldestFirst(page.win, [mentionedTabUrl]);
+
+      const browser = page.win.gBrowser.selectedBrowser;
+      await insertInlineMention(browser);
+      await typeInSmartbar(browser, ` make a page with ${CHAT_URL}`);
+      await submitSmartbar(browser);
+
+      const { request, respond } = await page.engine.captureRequest({
+        purpose: MODEL_FEATURES.CHAT,
+      });
+      const userPrompt = request.args.findLast(m => m.role === "user").content;
+      const mentionedToken = userPrompt.match(
+        /\]\((§url_token: [A-Z0-9_]+§)\)/
+      )?.[1];
+      const chatToken = userPrompt.match(
+        /make a page with (§url_token: [A-Z0-9_]+§)/
+      )?.[1];
+      Assert.ok(
+        mentionedToken,
+        "The inline mention URL reaches the model as a token"
+      );
+      Assert.ok(chatToken, "The chat URL reaches the model as a token");
+      Assert.notEqual(
+        mentionedToken,
+        chatToken,
+        "The inline mention and the chat URLs have distinct tokens"
+      );
+
+      respond({
+        text: "",
+        tokens: null,
+        isPrompt: false,
+        toolCalls: [
+          {
+            id: `${GENERATE_AITAB}_0`,
+            function: {
+              name: GENERATE_AITAB,
+              arguments: JSON.stringify({
+                url_list: [chatToken, mentionedToken],
+              }),
+            },
+          },
+        ],
+      });
+      const { request: generationRequest, respond: respondToGeneration } =
+        await page.engine.captureRequest({
+          purpose: MODEL_FEATURES.AITAB,
+        });
+      const sourcePrompt = generationRequest.args.findLast(
+        m => m.role === "user"
+      ).content;
+      const sourceTokens = Array.from(
+        sourcePrompt.matchAll(/^URL: (§url_token: [A-Z0-9_]+§)$/gm),
+        match => match[1]
+      );
+      // Generation has its own tokenizer, so token counters can differ.
+      const withoutCounter = token => token.replace(/_\d+§$/, "§");
+      Assert.deepEqual(
+        sourceTokens.map(withoutCounter),
+        [mentionedToken, chatToken].map(withoutCounter),
+        "The generation model gets the mentioned tab first and the chat URL after it, even though the tool call listed them in reverse order"
+      );
+      const title = "A page from the mention and chat URL";
+      respondToGeneration(JSON.stringify(makeAITabSurface(title)));
+      await waitForAITabReadyCard(browser, title);
+      await waitForSmartbarIdle(
+        browser,
+        "The smartbar finishes processing the prompt"
+      );
+    });
+  });
+});

@@ -1,0 +1,18 @@
+# Smart Window first run and onboarding tests.
+[DEFAULT]
+support-files = [
+  "head.js",
+  "../head-common.js",
+]
+
+["browser_firstrun_multistage.js"]
+
+["browser_firstrun_single_page.js"]
+
+["browser_firstrun_window.js"]
+
+["browser_smartwindow_onboarding.js"]
+support-files = [
+  "test_smartwindow_onboarding_page.html",
+  "test_smartwindow_onboarding.mjs",
+]

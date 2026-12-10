@@ -1,0 +1,164 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+.translations-panel-view {
+  font: menu;
+  width: 31em;
+}
+
+:where(.translations-panel) :is(description, label, menulist) {
+  margin: 0;
+}
+
+.translations-panel-header {
+  text-align: initial;
+  padding: var(--panel-padding);
+  padding-bottom: 0;
+}
+
+#full-page-translations-panel-intro {
+  line-height: 1.6;
+  margin-block-end: var(--panel-padding);
+}
+
+.translations-panel-content {
+  padding: var(--panel-padding);
+  /* Prefer pixels over space tokens in platform code: see bug 2088614 */
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-block-end: 8px;
+}
+
+#full-page-translations-panel-lang-selection > label {
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-block: var(--panel-padding) 6px;
+}
+
+.translations-panel-footer {
+  margin-inline: var(--panel-padding);
+}
+
+.translations-panel-footer-row {
+  display: flex;
+  align-items: center;
+
+  > .translations-panel-button-group {
+    margin-inline-start: auto;
+  }
+}
+
+#full-page-translations-panel-error-message-hint {
+  /* Use pixels to align the message text with the warning */
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-inline-start: 21px;
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-block: 8px;
+}
+
+#full-page-translations-panel-error-message {
+  font-weight: var(--font-weight-semibold);
+}
+
+.translations-panel-error-icon {
+  -moz-context-properties: fill;
+  fill: currentColor;
+  list-style-image: url(chrome://global/skin/icons/error.svg);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  margin-inline-end: 5px;
+  width: var(--icon-size);
+}
+
+.translations-panel-error-header {
+  align-items: start;
+}
+
+#full-page-translations-panel-error {
+  border: 1px solid currentColor;
+  border-radius: var(--border-radius-small);
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding: 12px;
+}
+
+.select-translations-panel-content {
+  margin-block: var(--space-xsmall);
+  padding-inline: var(--panel-padding);
+}
+
+#select-translations-panel-header-row {
+  text-align: start;
+  padding-block: var(--space-small) 0;
+}
+
+.select-translations-panel-label {
+  margin-block-end: var(--space-small);
+}
+
+#select-translations-panel-lang-selection {
+  column-gap: var(--space-medium);
+}
+
+#select-translations-panel-text-area {
+  height: 8em;
+  min-height: 3.5em;
+  resize: none;
+  margin-block-start: var(--space-large);
+  padding-block: var(--space-medium);
+  padding-inline: var(--space-medium);
+  color: inherit;
+  background-color: transparent;
+
+  &:disabled {
+    color: var(--text-color-disabled);
+    border-color: var(--border-color-deemphasized);
+  }
+
+  &.translating {
+    -moz-context-properties: fill;
+    fill: currentColor;
+    background-image: url("chrome://global/skin/icons/loading.svg");
+    background-repeat: no-repeat;
+    background-position: var(--space-medium) var(--space-medium);
+    background-size: var(--size-item-small);
+    padding-inline-start: calc(var(--space-medium) + var(--size-item-small) + var(--space-small));
+
+    &:-moz-locale-dir(rtl) {
+      background-position-x: right var(--space-medium);
+    }
+  }
+}
+
+.select-translations-panel-message-bar {
+  margin-block-start: var(--space-xsmall);
+}
+
+#select-translations-panel-unsupported-language-message-bar {
+  margin-block-end: var(--space-medium);
+}
+
+#select-translations-panel-translation-failure-message-bar {
+  margin-block-start: var(--space-large);
+}
+
+#select-translations-panel-footer {
+  display: flex;
+  flex: 1;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  margin-block: var(--space-medium);
+  padding-block: var(--space-small);
+  column-gap: var(--space-small);
+  row-gap: var(--space-large);
+}
+
+.select-translations-panel-copy-button {
+  &.copied {
+    --button-icon-content: url(chrome://global/skin/icons/check.svg);
+  }
+}
+
+#select-translations-panel-footer-button-group {
+  flex: 1;
+  justify-content: flex-end;
+  column-gap: var(--space-xsmall);
+}

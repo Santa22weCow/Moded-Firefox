@@ -1,0 +1,69 @@
+<!-- This Source Code Form is subject to the terms of the Mozilla Public
+   - License, v. 2.0. If a copy of the MPL was not distributed with this
+   - file, You can obtain one at http://mozilla.org/MPL/2.0/. -->
+
+<box id="customization-content-container">
+<box id="customization-palette-container">
+  <label id="customization-header" data-l10n-id="customize-mode-menu-and-toolbars-header"></label>
+  <vbox id="customization-palette" hidden="true"/>
+  <html:div id="customization-pong-arena" hidden="true"/>
+  <spacer id="customization-spacer"/>
+</box>
+<vbox id="customization-panel-container">
+  <vbox id="customization-panelWrapper">
+    <box class="panel-arrowbox">
+      <image class="panel-arrow" side="top"/>
+    </box>
+    <box class="panel-arrowcontent" side="top">
+      <vbox id="customization-panelHolder">
+        <description id="customization-panelHeader" data-l10n-id="customize-mode-overflow-list-title"></description>
+        <description id="customization-panelDescription" data-l10n-id="customize-mode-overflow-list-description"></description>
+      </vbox>
+      <box class="panel-inner-arrowcontentfooter" hidden="true"/>
+    </box>
+  </vbox>
+</vbox>
+</box>
+<hbox id="customization-footer">
+<checkbox id="customization-titlebar-visibility-checkbox" class="customization-checkbox" data-l10n-id="customize-mode-titlebar"/>
+<button id="customization-toolbar-visibility-button" class="footer-button" type="menu" data-l10n-id="customize-mode-toolbars">
+  <menupopup id="customization-toolbar-menu"/>
+</button>
+<label is="text-link"
+       id="customization-uidensity-link"
+       class="customization-link"
+       data-l10n-id="customize-mode-uidensity-link" />
+<label is="text-link"
+       id="customization-lwtheme-link"
+       class="customization-link"
+       data-l10n-id="customize-mode-lwthemes-link-2" />
+
+<button id="whimsy-button"
+        type="checkbox"
+        class="footer-button"
+        hidden="true"/>
+
+<spacer id="customization-footer-spacer"/>
+#ifdef XP_MACOSX
+    <html:moz-button
+      id="customization-touchbar-button"
+      hidden="true"
+      data-l10n-id="customize-mode-touchbar-cmd"
+    ></html:moz-button>
+    <spacer hidden="true" id="customization-touchbar-spacer"/>
+#endif
+<html:moz-button
+  id="customization-undo-reset-button"
+  hidden="true"
+  data-l10n-id="customize-mode-undo-cmd"
+></html:moz-button>
+<html:moz-button
+  id="customization-reset-button"
+  data-l10n-id="customize-mode-restore-defaults"
+></html:moz-button>
+<html:moz-button
+  type="primary"
+  id="customization-done-button"
+  data-l10n-id="customize-mode-done"
+></html:moz-button>
+</hbox>

@@ -1,0 +1,77 @@
+<html>
+<head>
+  <title>Interact with me!</title>
+  <script type="text/javascript" src="https://example.com/browser/toolkit/components/antitracking/test/browser/storageAccessAPIHelpers.js"></script>
+</head>
+<body>
+<h1>Interact with me!</h1>
+<script>
+
+function info(msg) {
+  parent.postMessage({ type: "info", msg }, "*");
+}
+
+function ok(what, msg) {
+  parent.postMessage({ type: "ok", what: !!what, msg }, "*");
+}
+
+function is(a, b, msg) {
+  ok(a === b, msg);
+}
+
+// Opens a popup that interacts with this tracker and closes itself. With
+// "?noopener" the popup has no opener, so it can neither message us nor
+// trigger the opener heuristic.
+function openInteractingPopup() {
+  return new Promise(resolve => {
+    if (location.search == "?noopener") {
+      window.open("3rdPartyOpenUI.html", undefined, "noopener");
+      setTimeout(resolve, 1000);
+    } else {
+      onmessage = resolve;
+      window.open("3rdPartyOpenUI.html?messageme");
+    }
+  });
+}
+
+onmessage = function(e) {
+  let runnableStr = `(() => {return (${e.data.blockingCallback});})();`;
+  let runnable = eval(runnableStr); // eslint-disable-line no-eval
+  runnable.call(this, /* Phase */ 2).then(_ => {
+    info("Let's do a window.open()");
+    return openInteractingPopup();
+  }).then(_ => {
+    info("The popup has been dismissed!");
+    // The popup interacted with us, but we had no prior user interaction, so
+    // the heuristic must not have granted storage access yet.
+    let runnableStr = `(() => {return (${e.data.blockingCallback});})();`;
+    let runnable = eval(runnableStr); // eslint-disable-line no-eval
+    return runnable.call(this, /* Phase */ 2);
+  }).then(_ => {
+    info("Let's do another window.open()");
+    // This time we have been interacted with before, so the heuristic grants
+    // storage access to the opener.
+    return openInteractingPopup();
+  }).then(_ => {
+    // The heuristic grants storage access asynchronously, so a caller that
+    // expects the grant asks us to wait for it before running its callback.
+    if (e.data.expectStorageAccess) {
+      /* import-globals-from storageAccessAPIHelpers.js */
+      return waitUntilPermission(
+        e.data.topOrigin,
+        "3rdPartyStorage^" + window.origin
+      );
+    }
+    return undefined;
+  }).then(_ => {
+    let runnableStr = `(() => {return (${e.data.nonBlockingCallback});})();`;
+    let runnable = eval(runnableStr); // eslint-disable-line no-eval
+    return runnable.call(this, /* Phase */ 2);
+  }).then(_ => {
+    parent.postMessage({ type: "finish" }, "*");
+  });
+};
+
+</script>
+</body>
+</html>

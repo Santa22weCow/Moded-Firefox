@@ -1,0 +1,27 @@
+[DEFAULT]
+support-files = [
+  "!/toolkit/components/satchel/test/subtst_privbrowsing.html",
+  "formhistory_autocomplete.sqlite",
+]
+
+["browser_autocomplete.js"]
+
+["browser_autocomplete_color_scheme.js"]
+
+["browser_close_tab.js"]
+
+
+["browser_popup_closes_on_window_change.js"]
+
+["browser_popup_long_entries.js"]
+
+["browser_popup_mouseover.js"]
+
+["browser_popup_secondary_action.js"]
+skip-if = [
+  "verify-standalone",
+]
+
+["browser_privbrowsing_perwindowpb.js"]
+
+["browser_smartformfill_source_pills.js"]

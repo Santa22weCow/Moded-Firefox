@@ -1,0 +1,167 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+.actionButtons {
+  justify-content: flex-start;
+}
+
+.website-name,
+label.website-status,
+.website-container {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  padding-inline-start: 7px;
+}
+
+#permissionsBox {
+  flex: 1 auto;
+  height: 18em;
+  min-height: 70px; /* 2 * 35px, which is the min row height specified below */
+}
+
+#siteCol,
+#statusCol,
+#containerCol,
+#permissionsBox > richlistitem {
+  min-height: 35px;
+}
+
+#permissionsBox > richlistitem > hbox {
+  flex: 1;
+  align-items: center;
+}
+
+#siteCol,
+.website-name {
+  flex: 1;
+  width: 0; /* Don't make our intrinsic size affect our final size */
+}
+
+#statusCol,
+.website-status {
+  width: 35%;
+}
+
+#containerCol,
+.website-container {
+  flex: 0 0 auto;
+  width: 11em;
+}
+
+#containerCol[hidden] + #siteCol {
+  border-inline-start: none;
+}
+
+.website-container {
+  align-items: center;
+  padding-inline-end: var(--space-small);
+}
+
+.container-pill {
+  /* Fall back to current color if identity color is undefined. */
+  --container-pill-color: var(--identity-icon-color, currentColor);
+
+  align-items: center;
+  min-width: 0;
+  gap: var(--space-xxsmall);
+  padding: var(--space-xxsmall) var(--space-small);
+  border-radius: var(--border-radius-circle);
+
+  @media not (forced-colors) {
+    background-color: color-mix(in srgb, var(--container-pill-color) 15%, transparent);
+  }
+
+  @media -moz-pref("browser.nova.enabled") {
+    --container-pill-color: var(--identity-fill-color, currentColor);
+  }
+
+  &.container-pill-unknown {
+    --container-pill-color: currentColor;
+  }
+
+  /* Swap to text color to maintain constrast when selected */
+  richlistitem[selected] & {
+    --container-pill-color: currentColor;
+    /* Outline the pill instead of filling it. */
+    background-color: transparent;
+    outline: 1px solid color-mix(in srgb, currentColor 45%, transparent);
+    outline-offset: -1px;
+  }
+}
+
+.container-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex-shrink: 0;
+  -moz-context-properties: fill;
+  fill: var(--container-pill-color);
+}
+
+.container-name {
+  margin: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: var(--container-pill-color);
+}
+
+menulist.website-status {
+  margin-block: 1px;
+  margin-inline: 0 5px;
+  width: calc(35% - 5px);
+}
+
+#siteCol > .treecol-sortdirection,
+#statusCol > .treecol-sortdirection,
+#containerCol > .treecol-sortdirection {
+  list-style-image: url("chrome://global/skin/icons/arrow-down.svg");
+}
+
+#siteCol[sortDirection="ascending"] > .treecol-sortdirection,
+#statusCol[sortDirection="ascending"] > .treecol-sortdirection,
+#containerCol[sortDirection="ascending"] > .treecol-sortdirection {
+  transform: rotate(180deg);
+}
+
+#siteCol[sortDirection="descending"] > .treecol-sortdirection,
+#statusCol[sortDirection="descending"] > .treecol-sortdirection,
+#containerCol[sortDirection="descending"] > .treecol-sortdirection {
+  transform: rotate(0deg);
+}
+
+.website-icon {
+  width: var(--icon-size);
+  height: var(--icon-size);
+  flex-shrink: 0;
+  margin-inline-start: var(--space-xsmall);
+  -moz-context-properties: fill;
+  fill: currentColor;
+}
+
+.website-icon::selection,
+.website-icon::-moz-selection {
+  color: transparent;
+  background: transparent;
+}
+
+#browserNotificationsPermissionExtensionContent,
+#closedDeliveryDescription,
+#permissionsDisableDescription {
+  margin-inline-start: 32px;
+}
+
+#closedDeliveryDescription,
+#permissionsDisableDescription {
+  color: var(--text-color-deemphasized);
+}
+
+#closedDeliveryCheckbox,
+#permissionsDisableCheckbox {
+  margin-inline-start: 4px;
+  padding-block-start: 10px;
+}
+
+.permissions-input-buttons {
+  margin-block-start: var(--space-small);
+}

@@ -1,0 +1,52 @@
+# Smart Window (aiwindow)
+
+This component grew quickly, and much of the existing code across this directory predates current standards, not only the largest files such as `ai-window.mjs`. Do not copy a pattern just because nearby code uses it: follow this file and the newer examples it names. When you touch legacy code, don't spread its patterns; clean them up only when that is in scope, otherwise in a separate patch.
+
+## Where things live
+- Startup: categories in `ui/aiwindow.manifest` call into `AIWindow.sys.mjs`, which owns per-window state and Smart/Classic switching (`toggleAIWindow`).
+- Strings: add new ones to `browser/locales-preview/aiWindow.ftl`. The shipped `aiWindow.ftl` and `aiWindowContent.ftl` change only when strings are finalized.
+
+## Current standard, and legacy to avoid
+- Imports and prefs: `moz-src:///` with `XPCOMUtils.declareLazy`, and pref entries without a default, which goes only in `browser/app/profile/firefox.js`. Make tunable numbers prefs. Prefs that experiments control go through the `smartWindow*` features in `toolkit/components/nimbus/FeatureManifest.yaml`. Legacy: direct `Services.prefs.get*` calls.
+- Logging: `console.createInstance({ logModule, maxLogLevelPref })` with a `browser.smartwindow.<area>.logLevel` pref that has a default in firefox.js. Legacy: bare `console.*` calls.
+- Private members: `#` fields and methods. Legacy: `_name` methods.
+- JSDoc is enforced by eslint here (`require-jsdoc` and `valid-jsdoc` apply). Give every `@param` and `@property` a description unless the name makes it obvious.
+- TODO and FIXME comments must cite a bug number.
+- Prefer new, focused modules over growing the 1,500+ line files (`ai-window.mjs`, `ai-chat-content.mjs`, `Tools.sys.mjs`). Don't add a separate constants module either, since each extra file is another runtime load.
+- Reviewers flag generated-code habits: comments that narrate the code, try/catch or `typeof` checks that can't fail, optional chaining on values that can't be null or undefined, needless default arguments, nested ternaries, layers of indirection and vague `normalize` helpers. Prefer existing shared helpers and fix them rather than working around them.
+
+## UI components
+- Base new components on `MozLitElement`. Use a sibling CSS file with design tokens, `moz-*` reusable components, `data-l10n-id`, `static queries` and bubbling, composed `component:verb` events. Add a story. Good example: `ui/components/ai-clarifying-question/`. Don't use `ai-window.mjs` as a template.
+- Use logical properties and CSS nesting. Pair text and background colours in the same rule so high-contrast mode works.
+- Accessibility: support full keyboard navigation, show visible `:focus-visible` styles, use `title` alone rather than `title` plus `aria-label`, and give the safe button initial focus in destructive dialogs.
+- Strings: never hardcode English. Add translator comments for ambiguous words.
+
+## Process boundaries
+- Cross into content through a small actor whose parent validates and caps what the child sends. Example: `ui/actors/AgentMonitorItem{Parent,Child}.sys.mjs`. Add `.catch` to `sendQuery` chains.
+- Find `<ai-window>` with `AIWindowUI.findAiWindow()` or `findAiWindowHosting()`. Don't reach into other components' `shadowRoot` or poll for elements.
+- Don't trust values the content process sends. Derive them in the parent (for example from `browsingContext.currentURI`). Keep sensitive data out of content processes, and remember that prefs are copied into them.
+
+## Models, prompts and security
+- Treat page-derived text as untrusted: pass it through `sanitizeUntrustedContent` (`models/ChatUtils.sys.mjs`) before it reaches a prompt. Tools that read private data or untrusted input must set the `SecurityProperties` flags, and feature-gated tools must be filtered from the tool list.
+- Validate model output with `toolkit/modules/JsonSchema.sys.mjs`. Accept only http(s) URLs: `isAllowedURLProtocol`, whose changes need security review.
+- Render templates in a single pass so substituted values are never expanded again.
+- Don't run inference without user intent, per tab, or when a new tab opens. Bound queries, and make timeouts cancel the underlying work (`Promise.race` alone does not).
+- Adding a model feature updates `MODEL_FEATURES` and `FEATURE_MAJOR_VERSIONS` (`models/Utils.sys.mjs`), `FEATURE_PURPOSES` (`models/PromptLoader.sys.mjs`) and `MOCK_RS_RECORDS` in `ui/test/browser/head-common.js`. Publish its Remote Settings records first: automation syncs them into `services/settings/dumps/main/ai-window-prompts.json`, so land a version bump only after the dump has them. Keep prompts in Remote Settings rather than inline.
+- Chat uses v2 modular prompts with no fallback to v1. Remote Settings parsing must tolerate record changes, because old Firefox versions keep running.
+- Re-request `#ai-security-reviewers` review when code that handles model input or output is actually hooked up.
+
+## Telemetry
+- Add metrics to the `smart_window` category and reuse the YAML anchors for shared extra keys. Set data classification and get data review. Keep extra keys single-purpose. Record metrics from the feature's module, and test them; if a metric lands without a test, file a bug and reference it in a comment.
+
+## Patch scope and review
+- Keep toolkit reusable-component changes and drive-by fixes in separate patches. Rebase the stack before asking for review.
+- Pref-gated early work may defer polish to filed bugs, but don't land code that isn't hooked up.
+
+## Testing
+Before creating, modifying, or reviewing automated tests under any of these
+directories (which are all relative to the working copy root), read and follow
+`browser/components/aiwindow/TESTING.md` and any applicable nested `AGENTS.md`
+files:
+
+- `browser/components/aiwindow/ui/test/browser`
+- `browser/components/aiwindow/ui/test/xpcshell`

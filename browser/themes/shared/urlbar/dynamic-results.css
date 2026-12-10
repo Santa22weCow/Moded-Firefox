@@ -1,0 +1,175 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+/**
+ * Moved Add-ons Manager shortcut
+ */
+
+.urlbarView-row[dynamicType="addonsShortcutMoved"] {
+  &:not(:last-child) {
+    border-bottom: 1px solid var(--urlbarview-separator-color);
+    border-radius: 0;
+    margin-bottom: 4px;
+  }
+
+  > .urlbarView-row-inner {
+    align-items: center;
+  }
+}
+
+.urlbarView-dynamic-addonsShortcutMoved-text-container {
+  display: flex;
+  flex-direction: column;
+  white-space: normal;
+}
+
+.urlbarView-dynamic-addonsShortcutMoved-title {
+  font-weight: var(--font-weight-heading);
+}
+
+.urlbarView-dynamic-addonsShortcutMoved-description {
+  margin-block-start: 2px;
+  color: var(--urlbarview-text-color-secondary);
+  font-size: var(--urlbarview-small-font-size);
+}
+
+/**
+ * Tab To Search onboarding
+ */
+
+.urlbarView-row[dynamicType="onboardTabToSearch"] > .urlbarView-row-inner {
+  min-height: 64px !important; /* Overriding :root:not([uidensity=compact]) .urlbarView-row-inner { min-height } in urlbarView.inc.css */
+  align-items: center;
+
+  > .urlbarView-no-wrap {
+    align-items: center;
+
+    > .urlbarView-favicon {
+      min-width: var(--icon-size-xlarge);
+      height: var(--icon-size-xlarge);
+      -moz-context-properties: fill;
+    }
+  }
+
+  &:not([selected]) > .urlbarView-no-wrap {
+    > .urlbarView-favicon {
+      color: var(--link-color);
+    }
+
+    > .urlbarView-dynamic-onboardTabToSearch-text-container > .urlbarView-dynamic-onboardTabToSearch-description {
+      color: var(--urlbarview-text-color-secondary);
+    }
+  }
+}
+
+.urlbarView-row[dynamicType="onboardTabToSearch"][selected] {
+  fill-opacity: 1;
+}
+
+.urlbarView-dynamic-onboardTabToSearch-text-container {
+  display: flex;
+  flex-direction: column;
+}
+
+/* First row of text. */
+.urlbarView-dynamic-onboardTabToSearch-first-row-container {
+  display: flex;
+  align-items: baseline;
+}
+
+.urlbarView-dynamic-onboardTabToSearch-description {
+  margin-block-start: 2px;
+}
+
+/* prettier-ignore */
+.urlbarView-results[wrap] > .urlbarView-row[dynamicType=onboardTabToSearch] > .urlbarView-row-inner > .urlbarView-no-wrap > .urlbarView-dynamic-onboardTabToSearch-text-container {
+  > .urlbarView-dynamic-onboardTabToSearch-first-row-container {
+    flex-wrap: wrap;
+
+    > .urlbarView-action {
+      max-width: 100%;
+      flex-basis: 100%;
+    }
+
+    > .urlbarView-title-separator {
+      visibility: collapse;
+    }
+  }
+
+  > .urlbarView-dynamic-onboardTabToSearch-description {
+    max-width: 100%;
+    flex-basis: 100%;
+  }
+}
+
+/**
+ * Calculator & Unit Conversion
+ */
+
+.urlbarView-dynamic-calculator-tail150 {
+  width: var(--icon-size-medium);
+  height: var(--icon-size-medium);
+  align-self: center;
+  margin-inline-end: var(--space-small);
+  cursor: pointer;
+}
+
+.urlbarView-dynamic-calculator-action,
+.urlbarView-dynamic-unitConversion-action {
+  font-size: var(--urlbarview-small-font-size);
+  font-weight: normal;
+
+  .urlbarView-row:not(:hover, [selected]) & {
+    visibility: collapse;
+  }
+
+  &::before {
+    content: "•";
+    margin: 0 0.6em;
+    opacity: 0.6;
+    @media not -moz-pref("browser.nova.enabled") {
+      content: "\2014";
+    }
+  }
+}
+
+/**
+ * Actions
+ */
+
+.urlbarView-row[dynamicType="actions"] > .urlbarView-row-inner {
+  /* Reduce the padding to 2px so the outline does not get
+     cropped and the actions + outline are aligned with the
+     rest of the results */
+  padding-inline: 2px;
+  flex-wrap: wrap;
+  row-gap: var(--space-small);
+}
+
+.urlbarView-dynamic-actions-buttons {
+  display: inline-flex;
+}
+
+.urlbarView-press-tab-label {
+  margin-inline-end: var(--space-medium);
+  font-size: var(--urlbarview-small-font-size);
+  color: var(--urlbarview-text-color-secondary);
+  align-self: center;
+}
+
+/**
+ * Site-specific search
+ */
+
+.urlbarView-title-separator.urlbarView-dynamic-contextualSearch-separator {
+  display: block !important /* override .urlbarView-title-separator rules */;
+}
+
+.urlbarView-dynamic-contextualSearch-description {
+  font-size: var(--urlbarview-small-font-size);
+
+  .urlbarView-row:not([selected]) & {
+    color: var(--urlbarview-text-color-action);
+  }
+}

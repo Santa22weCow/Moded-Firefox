@@ -1,0 +1,837 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+/** @typedef {import("./DigestStore.sys.mjs").Digest} Digest */
+/** @typedef {import("./DigestStore.sys.mjs").DigestSchedule} DigestSchedule */
+
+import { XPCOMUtils } from "resource://gre/modules/XPCOMUtils.sys.mjs";
+
+const lazy = XPCOMUtils.declareLazy({
+  AITab: "moz-src:///browser/components/aiwindow/models/aitab/AITab.sys.mjs",
+  AuthProvider:
+    "moz-src:///browser/components/aiwindow/models/AuthProvider.sys.mjs",
+  buildConversation:
+    "moz-src:///browser/components/aiwindow/models/PromptLoader.sys.mjs",
+  DIGEST_MEMORY_INTENTS:
+    "moz-src:///browser/components/aiwindow/models/memories/digests/DigestConstants.sys.mjs",
+  DIGEST_SCHEDULE_TYPE:
+    "moz-src:///browser/components/aiwindow/models/memories/digests/DigestConstants.sys.mjs",
+  DIGEST_STATUS:
+    "moz-src:///browser/components/aiwindow/models/memories/digests/DigestConstants.sys.mjs",
+  DigestStore:
+    "moz-src:///browser/components/aiwindow/models/memories/digests/DigestStore.sys.mjs",
+  isValidSchedule:
+    "moz-src:///browser/components/aiwindow/models/memories/digests/DigestStore.sys.mjs",
+  getConversationsById:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesChatSource.sys.mjs",
+  getConversationSourceIdsFromMemory:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesChatSource.sys.mjs",
+  getHistorySourceIdsFromMemory:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesHistorySource.sys.mjs",
+  indexInferenceResultsById:
+    "moz-src:///browser/components/aiwindow/models/Utils.sys.mjs",
+  loadPrompt:
+    "moz-src:///browser/components/aiwindow/models/PromptLoader.sys.mjs",
+  makeJSONSchemaBlob:
+    "moz-src:///browser/components/aiwindow/models/Utils.sys.mjs",
+  MemoriesManager:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesManager.sys.mjs",
+  MEMORY_FILTER_COMPARATOR:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoryStoreConstants.sys.mjs",
+  MEMORY_SENSITIVITY_CATEGORY_NOT_SENSITIVE:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesConstants.sys.mjs",
+  MESSAGE_LENGTH_THRESHOLD:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesChatSource.sys.mjs",
+  MESSAGE_ROLE:
+    "moz-src:///browser/components/aiwindow/ui/modules/ChatStore.sys.mjs",
+  MODEL_FEATURES: "moz-src:///browser/components/aiwindow/models/Utils.sys.mjs",
+  openAIEngine:
+    "moz-src:///browser/components/aiwindow/models/openAIEngine.sys.mjs",
+  parseAndExtractJSON:
+    "moz-src:///browser/components/aiwindow/models/Utils.sys.mjs",
+  renderPrompt: "moz-src:///browser/components/aiwindow/models/Utils.sys.mjs",
+  resolveUrlsForMemories:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesHistorySource.sys.mjs",
+  sanitizeUntrustedContent:
+    "moz-src:///browser/components/aiwindow/models/ChatUtils.sys.mjs",
+  Schedule:
+    "moz-src:///browser/components/aiwindow/models/agents/Schedule.sys.mjs",
+  SEARCH_ENGINE_DOMAINS:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesConstants.sys.mjs",
+  setTimeout: "resource://gre/modules/Timer.sys.mjs",
+  SKIP_ONLY_DOMAINS:
+    "moz-src:///browser/components/aiwindow/models/memories/MemoriesConstants.sys.mjs",
+  console: () =>
+    console.createInstance({
+      logModule: "DigestManager",
+      maxLogLevelPref: "browser.smartwindow.memories.logLevel",
+    }),
+});
+
+// Max number of memories pulled per digest suggestion run.
+const MAX_NUM_MEMORIES_FOR_DIGEST_SUGGESTIONS = 4;
+// Max number of most recently visited pages sent per memory.
+const MAX_NUM_PAGES_PER_DIGEST_MEMORY = 10;
+// Max number of most recent user chat messages sent per memory.
+const MAX_NUM_CHAT_MESSAGES_PER_DIGEST_MEMORY = 10;
+// Max number of most recently visited domains offered to the LLM per memory.
+const MAX_NUM_CANDIDATE_DOMAINS_PER_DIGEST_MEMORY = 20;
+// Max number of domains saved on a digest suggestion.
+const MAX_NUM_DOMAINS_PER_DIGEST_SUGGESTION = 5;
+
+// Digest failed LLM call retry params
+const DIGEST_SUGGESTION_MAX_ATTEMPTS = 3;
+const DIGEST_SUGGESTION_RETRY_DELAY_MS = 12_000;
+
+// Digest fields that can be directly edited in the configuration modal.
+const EDITABLE_FIELDS = new Set([
+  "title",
+  "description",
+  "schedule",
+  "domains",
+  "length",
+]);
+
+/**
+ * Return the host of an http(s) URL or bare domain, without a leading "www.".
+ *
+ * @param {string} value - URL or domain.
+ * @returns {string|null} The domain, or null if `value` is not an http(s) URL
+ *   or domain.
+ */
+function normalizeDomain(value) {
+  if (typeof value !== "string") {
+    return null;
+  }
+  const trimmed = value.trim();
+  // A bare domain has no scheme, so parse it as an https URL
+  const url = URL.parse(trimmed) ?? URL.parse(`https://${trimmed}`);
+  if (!["http:", "https:"].includes(url?.protocol) || !url.hostname) {
+    return null;
+  }
+  const { hostname } = url;
+  return hostname.startsWith("www.") ? hostname.slice(4) : hostname;
+}
+
+/**
+ * Return whether a domain is one we already skip for memory generation, indicating
+ * that it's unlikely to have useful content for digests.
+ *
+ * @param {string} domain - Domain from {@link normalizeDomain}.
+ * @returns {boolean} If the domain should be excluded from the digest suggestion generation prompt
+ */
+function isExcludedDomain(domain) {
+  return [...lazy.SEARCH_ENGINE_DOMAINS, ...lazy.SKIP_ONLY_DOMAINS].some(
+    excluded => normalizeDomain(excluded) === domain
+  );
+}
+
+/**
+ * Throw if `fields` has a field that is not in `allowedFields`.
+ *
+ * @param {object} fields
+ * @param {Set<string>} allowedFields
+ * @throws {TypeError}
+ */
+function assertAllowedFields(fields, allowedFields) {
+  const field = Object.keys(fields).find(f => !allowedFields.has(f));
+  if (field !== undefined) {
+    throw new TypeError(`Digest field cannot be set: ${field}`);
+  }
+}
+
+/**
+ * Whether two flat schedules have the same fields and values.
+ *
+ * @param {DigestSchedule|null} scheduleA
+ * @param {DigestSchedule|null} scheduleB
+ * @returns {boolean} If the 2 schedules are exactly the same
+ */
+function isSameSchedule(scheduleA, scheduleB) {
+  // Use a simple comparison if either schedule is null
+  if (!scheduleA || !scheduleB) {
+    return scheduleA === scheduleB;
+  }
+
+  // Otherwise, check each key's value in both schedules
+  const keys = Object.keys(scheduleA);
+  return (
+    keys.length === Object.keys(scheduleB ?? {}).length &&
+    keys.every(key => scheduleA[key] === scheduleB?.[key])
+  );
+}
+
+/**
+ * Public API for digests used by external callers.
+ */
+export const DigestManager = {
+  /**
+   * Get all digests, optionally filtered.
+   *
+   * This passes directly through to DigestStore.getDigests and so has the same argument options.
+   *
+   * @param {object} [options]
+   * @param {Set<string>} [options.digestIds=new Set()]
+   *   Optional set of digest IDs; returns all digests if the set is empty.
+   * @param {Array<object>} [options.attributeFilters=[]]
+   *   Optional filters a digest must all match, each containing:
+   *    1. field: The digest field the filter applies to.
+   *    2. comparator: A comparator name from MEMORY_FILTER_COMPARATOR.
+   *    3. value: The value to compare the field against.
+   *   Supported comparators and fields:
+   *    - EQUAL_TO: status, unread, memory_id, ai_tab_slug, schedule.type,
+   *      last_run_time, last_read_time, next_run_time, created_at, and
+   *      updated_at. The value must be a primitive other than undefined; use
+   *      null to find an unset time, ai_tab_slug, or schedule.type.
+   *    - IN: status, unread, memory_id, ai_tab_slug, and schedule.type. The
+   *      value must be an array.
+   *    - GREATER_THAN, LESS_THAN, GREATER_THAN_OR_EQUAL_TO, and
+   *      LESS_THAN_OR_EQUAL_TO: last_run_time, last_read_time, next_run_time,
+   *      created_at, and updated_at. The value must be a finite number; a null
+   *      time never matches.
+   * @returns {Promise<Digest[]>} Independent copies of the matching digests,
+   *   in stored order.
+   * @throws {TypeError} Rejects a digestIds that is not a Set, an
+   *   attributeFilters that is not an array, filters with an unsupported
+   *   comparator, a field the comparator does not accept, or an invalid value.
+   */
+  async getDigests(options) {
+    return lazy.DigestStore.getDigests(options);
+  },
+
+  /**
+   * Return a digest for the requested ID.
+   *
+   * @param {string} id - Digest ID
+   * @returns {Promise<Digest|null>} The digest, or null if no digest has the requested id.
+   */
+  async getDigestById(id) {
+    const [digest] = await lazy.DigestStore.getDigests({
+      digestIds: new Set([id]),
+    });
+    return digest ?? null;
+  },
+
+  /**
+   * Return all suggested-type digests.
+   *
+   * @returns {Promise<Digest[]>} Suggested digests, strongest backing memory
+   *   first; digests whose memory is missing come last.
+   */
+  async getSuggestedDigests() {
+    const digests = await lazy.DigestStore.getDigests({
+      attributeFilters: [
+        {
+          field: "status",
+          comparator: lazy.MEMORY_FILTER_COMPARATOR.EQUAL_TO,
+          value: lazy.DIGEST_STATUS.SUGGESTED,
+        },
+      ],
+    });
+    if (!digests.length) {
+      return digests;
+    }
+    const memories = await lazy.MemoriesManager.getMemoriesByID(
+      new Set(digests.map(digest => digest.memory_id))
+    );
+    const strengths = new Map(
+      memories.map(memory => [memory.id, memory.strength])
+    );
+    const strengthOf = digest => strengths.get(digest.memory_id) ?? -Infinity;
+    return digests.toSorted((a, b) => strengthOf(b) - strengthOf(a));
+  },
+
+  /**
+   * Return all enabled-type digests.
+   *
+   * @returns {Promise<Digest[]>} Enabled digests, in stored order.
+   */
+  async getEnabledDigests() {
+    return lazy.DigestStore.getDigests({
+      attributeFilters: [
+        {
+          field: "status",
+          comparator: lazy.MEMORY_FILTER_COMPARATOR.EQUAL_TO,
+          value: lazy.DIGEST_STATUS.ENABLED,
+        },
+      ],
+    });
+  },
+
+  /**
+   * Return all enabled digests flagged as unread.
+   *
+   * @returns {Promise<Digest[]>} Unread enabled digests, in stored order.
+   */
+  async getUnreadDigests() {
+    return lazy.DigestStore.getDigests({
+      attributeFilters: [
+        {
+          field: "status",
+          comparator: lazy.MEMORY_FILTER_COMPARATOR.EQUAL_TO,
+          value: lazy.DIGEST_STATUS.ENABLED,
+        },
+        {
+          field: "unread",
+          comparator: lazy.MEMORY_FILTER_COMPARATOR.EQUAL_TO,
+          value: true,
+        },
+      ],
+    });
+  },
+
+  /**
+   * Return all digests associated with a single memory ID.
+   *
+   * This may return multiple digests if their original memories merged into 1 over time.
+   *
+   * @param {string} memoryId - ID of the memory in MemoryStore.
+   * @returns {Promise<Digest[]>} Digests of any status for that memory, in stored order.
+   */
+  async getDigestsByMemoryId(memoryId) {
+    return lazy.DigestStore.getDigests({
+      attributeFilters: [
+        {
+          field: "memory_id",
+          comparator: lazy.MEMORY_FILTER_COMPARATOR.EQUAL_TO,
+          value: memoryId,
+        },
+      ],
+    });
+  },
+
+  /**
+   * Create a suggested digest or an enabled one with enableNow.
+   *
+   * @param {object} fields - memory_id, title, and description, and
+   *   optionally schedule, domains, and length; see {@link Digest}.
+   * @param {object} [options]
+   * @param {boolean} [options.enableNow=false] - Enable the digest and
+   *   schedule its next run, as {@link DigestManager.enableDigest} does. The
+   *   digest then requires a schedule.
+   * @returns {Promise<Digest>}
+   * @throws {TypeError} Rejects any other field, invalid or missing fields,
+   *   and enableNow without a schedule.
+   */
+  async createDigest(fields, { enableNow = false } = {}) {
+    const { memory_id, ...content } = fields;
+    if (memory_id === undefined) {
+      throw new TypeError("A digest requires a memory_id");
+    }
+    assertAllowedFields(content, EDITABLE_FIELDS);
+    if (!enableNow) {
+      return lazy.DigestStore.addDigest(fields);
+    }
+    return lazy.DigestStore.addDigest({
+      ...fields,
+      status: lazy.DIGEST_STATUS.ENABLED,
+      next_run_time: this.computeNextRunTime(fields.schedule),
+    });
+  },
+
+  /**
+   * Edit a digest's content and schedule. Use the other helpers to change its
+   * status or read state. Edits are validated together, so a rejected edit
+   * changes nothing.
+   *
+   * @param {string} id - Digest ID
+   * @param {object} edits - Any of title, description, schedule, domains, and
+   *   length.
+   * @returns {Promise<Digest|null>} The edited digest, or null if no digest
+   *   has that id.
+   * @throws {TypeError} Rejects any other field, invalid fields, and
+   *   removing an enabled digest's schedule.
+   */
+  async editDigest(id, edits) {
+    assertAllowedFields(edits, EDITABLE_FIELDS);
+    const digest = await this.getDigestById(id);
+    const updates = { ...edits };
+
+    // Recompute next_run_time only for an enabled digest whose schedule changed
+    if (
+      digest?.status === lazy.DIGEST_STATUS.ENABLED &&
+      Object.hasOwn(edits, "schedule") &&
+      !isSameSchedule(digest.schedule, edits.schedule)
+    ) {
+      updates.next_run_time = this.computeNextRunTime(edits.schedule);
+    }
+    return lazy.DigestStore.updateDigest(id, updates);
+  },
+
+  /**
+   * Delete a digest by ID.
+   *
+   * @param {string} id - Digest ID
+   * @returns {Promise<boolean>} True if a digest was removed.
+   */
+  async deleteDigest(id) {
+    return lazy.DigestStore.deleteDigest(id);
+  },
+
+  /**
+   * Enable a digest and schedule its next run after now.
+   *
+   * On-demand digests are left unscheduled because they do not have schedules.
+   *
+   * @param {string} id - Digest ID
+   * @param {DigestSchedule|null} [schedule=null] - Schedule to set; null keeps the digest's existing schedule.
+   * @returns {Promise<Digest|null>} The enabled digest, or null if no digest has that id.
+   * @throws {TypeError} Rejects an invalid schedule, or no schedule when the
+   *   digest has none.
+   */
+  async enableDigest(id, schedule = null) {
+    const digest = await this.getDigestById(id);
+    if (!digest) {
+      return null;
+    }
+    const enabledSchedule = schedule ?? digest.schedule;
+    if (!enabledSchedule) {
+      throw new TypeError("A digest needs a schedule to be enabled");
+    }
+    return lazy.DigestStore.updateDigest(id, {
+      status: lazy.DIGEST_STATUS.ENABLED,
+      schedule: enabledSchedule,
+      next_run_time: this.computeNextRunTime(enabledSchedule),
+    });
+  },
+
+  /**
+   * Disable a digest, clear its next run and delete its AI tab page.
+   *
+   * The digest record is kept so its memory isn't suggested again. The page
+   * is deleted first, so a failed delete leaves the digest unchanged rather
+   * than disabled and still pointing at its page.
+   *
+   * @param {string} id - Digest ID
+   * @returns {Promise<Digest|null>} The disabled digest, or null if no digest
+   *   has that id.
+   */
+  async disableDigest(id) {
+    const digest = await this.getDigestById(id);
+    if (!digest) {
+      return null;
+    }
+    if (digest.ai_tab_slug) {
+      await lazy.AITab.deletePage(digest.ai_tab_slug);
+    }
+    return lazy.DigestStore.updateDigest(id, {
+      status: lazy.DIGEST_STATUS.DISABLED,
+      next_run_time: null,
+      ai_tab_slug: null,
+    });
+  },
+
+  /**
+   * Mark a digest as read.
+   *
+   * If it was unread, updateDigest will change last_read_time to now automatically.
+   *
+   * @param {string} id - Digest ID
+   * @returns {Promise<Digest|null>} The read digest, or null if no digest has
+   *   that id.
+   */
+  async markDigestRead(id) {
+    return lazy.DigestStore.updateDigest(id, { unread: false });
+  },
+
+  /**
+   * Return when a schedule next runs after a given time.
+   *
+   * @param {DigestSchedule} schedule
+   * @param {number} [after] - Milliseconds since Unix epoch; defaults to now.
+   * @returns {number|null} Milliseconds since Unix epoch, or null for an
+   *   on-demand schedule.
+   * @throws {TypeError} Rejects an invalid schedule.
+   */
+  computeNextRunTime(schedule, after = Date.now()) {
+    if (!lazy.isValidSchedule(schedule)) {
+      throw new TypeError("Invalid digest schedule");
+    }
+    if (schedule.type === lazy.DIGEST_SCHEDULE_TYPE.ON_DEMAND) {
+      return null;
+    }
+    return lazy.Schedule.fromJSON(schedule).getNextRunTime(after).getTime();
+  },
+
+  /**
+   * Generate digest suggestions for the strongest candidate memories.
+   *
+   * Candidate memories that already back a suggested digest keep it; the
+   * others go to the LLM, and each result is saved as a suggested digest.
+   * Once every new candidate has a suggestion, suggestions for memories that
+   * are no longer candidates are deleted. The existing suggestions are kept
+   * when there are no new candidates or the LLM call fails.
+   *
+   * @param {object} [options]
+   * @param {number} [options.maxAttempts] - Maximum LLM call attempts.
+   * @param {number} [options.retryDelayMs] - Delay between retryable attempts.
+   * @returns {Promise<Digest[]>} The digests saved by this run.
+   * @throws {Error} The last error when every attempt fails with a retryable
+   *   error, so the caller can back off.
+   */
+  async generateAndPersistDigestSuggestions({
+    maxAttempts = DIGEST_SUGGESTION_MAX_ATTEMPTS,
+    retryDelayMs = DIGEST_SUGGESTION_RETRY_DELAY_MS,
+  } = {}) {
+    const memories = await this._getDigestCandidateMemories();
+    if (!memories.length) {
+      lazy.console.debug("No candidate memories for digest suggestions");
+      return [];
+    }
+
+    // When a selected memory already backs an existing suggestion, keep
+    // its existing text attributes rather than regenerating
+    const suggestedMemoryIds = new Set(
+      (await this.getSuggestedDigests()).map(digest => digest.memory_id)
+    );
+    const newMemories = memories.filter(
+      memory => !suggestedMemoryIds.has(memory.id)
+    );
+    if (!newMemories.length) {
+      lazy.console.debug(
+        "Every candidate memory already backs a digest suggestion"
+      );
+      return [];
+    }
+
+    let conversation, systemPrompt, userPrompt;
+    try {
+      conversation = await lazy.buildConversation(
+        lazy.MODEL_FEATURES.DIGEST_SUGGESTION_GENERATION,
+        { flowId: null }
+      );
+      [{ prompt: systemPrompt }, { prompt: userPrompt }] = await Promise.all(
+        ["system-instructions", "user-data"].map(module =>
+          lazy.loadPrompt(lazy.MODEL_FEATURES.DIGEST_SUGGESTION_GENERATION, {
+            module,
+            model: conversation.engine?.model,
+          })
+        )
+      );
+    } catch (error) {
+      lazy.console.error(
+        "Failed to load the digest suggestion model config or prompts",
+        error
+      );
+      return [];
+    }
+
+    // Attach page titles and user chat messages to the candidate memories
+    // These are used as context to generate suggestion text attributes
+    const entries = await this._attachChatsToMemories(
+      await this._attachPagesToMemories(newMemories)
+    );
+    conversation.setSystemMessage(systemPrompt);
+    conversation.addUserMessage(
+      lazy.renderPrompt(userPrompt, {
+        memoryInput: entries
+          .map((entry, index) => this._buildMemoryInputBlock(entry, index))
+          .join("\n\n"),
+      })
+    );
+
+    // Memories are private, and page titles are untrusted web content
+    conversation.securityProperties.setPrivateData();
+    conversation.securityProperties.setUntrustedInput();
+    conversation.securityProperties.commit();
+
+    const runConversation = async () =>
+      conversation.run({
+        inferenceParams: {
+          response_format: lazy.makeJSONSchemaBlob("DigestSuggestions", {
+            type: "array",
+            items: {
+              type: "object",
+              additionalProperties: false,
+              required: ["id", "title", "description", "domains"],
+              properties: {
+                id: { type: "integer" },
+                title: { type: "string" },
+                description: { type: "string" },
+                domains: { type: "array", items: { type: "string" } },
+              },
+            },
+          }),
+        },
+        token: await lazy.AuthProvider.getToken(),
+      });
+    const output = await this._runWithRetries(runConversation, {
+      maxAttempts,
+      retryDelayMs,
+    });
+    if (!output) {
+      return [];
+    }
+    const saved = await this._persistDigestSuggestions(entries, output);
+
+    // Replace the suggestion set only when every new candidate got a
+    // suggestion, so a partly rejected output never shrinks the set
+    const savedMemoryIds = new Set(saved.map(digest => digest.memory_id));
+    if (newMemories.every(memory => savedMemoryIds.has(memory.id))) {
+      await this._removeDigestSuggestionsExcept(
+        new Set(memories.map(memory => memory.id))
+      );
+    }
+    return saved;
+  },
+
+  /**
+   * Delete suggested digests whose memory is not in `memoryIds`.
+   *
+   * @param {Set<string>} memoryIds - Memories whose suggestions are kept.
+   */
+  async _removeDigestSuggestionsExcept(memoryIds) {
+    for (const digest of await this.getSuggestedDigests()) {
+      if (!memoryIds.has(digest.memory_id)) {
+        await this.deleteDigest(digest.id);
+      }
+    }
+  },
+
+  /**
+   * Call `fn`, retrying errors that openAIEngine.isRetryableError accepts.
+   *
+   * @param {Function} fn - Async function making the LLM call.
+   * @param {object} options
+   * @param {number} options.maxAttempts - Maximum attempts.
+   * @param {number} options.retryDelayMs - Delay between retryable attempts.
+   * @returns {Promise<object|null>} The result of `fn`, or null after a
+   *   non-retryable error.
+   * @throws {Error} The last error when every attempt fails with a retryable
+   *   error.
+   */
+  async _runWithRetries(fn, { maxAttempts, retryDelayMs }) {
+    for (let attempt = 1; ; attempt++) {
+      try {
+        return await fn();
+      } catch (error) {
+        if (!lazy.openAIEngine.isRetryableError(error)) {
+          lazy.console.error("Digest suggestion generation failed", error);
+          return null;
+        }
+        if (attempt >= maxAttempts) {
+          throw error;
+        }
+        await new Promise(resolve => lazy.setTimeout(resolve, retryDelayMs));
+      }
+    }
+  },
+
+  /**
+   * Save each valid result in the LLM output as a suggested digest for the
+   * memory at its id.
+   *
+   * Only domains offered for that memory are kept, up to {@link MAX_NUM_DOMAINS_PER_DIGEST_SUGGESTION}.
+   *
+   * @param {Array<{memory: object, domains?: string[]}>} memories - Memories
+   *   and their candidate domains, in prompt order.
+   * @param {object} output - Output of the LLM call.
+   * @returns {Promise<Digest[]>} The saved digests.
+   */
+  async _persistDigestSuggestions(memories, output) {
+    const parsed = lazy.parseAndExtractJSON(output, []);
+    if (!Array.isArray(parsed)) {
+      lazy.console.warn("Digest suggestion output is not an array");
+      return [];
+    }
+
+    const saved = [];
+    for (const [index, result] of lazy.indexInferenceResultsById(parsed)) {
+      const entry = memories[index];
+      if (!entry) {
+        continue;
+      }
+      const candidateDomains = new Set(entry.domains ?? []);
+      const domains = [
+        ...new Set(
+          (Array.isArray(result.domains) ? result.domains : [])
+            .map(normalizeDomain)
+            .filter(domain => candidateDomains.has(domain))
+        ),
+      ].slice(0, MAX_NUM_DOMAINS_PER_DIGEST_SUGGESTION);
+      try {
+        saved.push(
+          await this.createDigest({
+            memory_id: entry.memory.id,
+            title: result.title?.trim(),
+            description: result.description?.trim(),
+            domains,
+          })
+        );
+      } catch (error) {
+        lazy.console.warn("Rejected generated digest suggestion", error);
+      }
+    }
+    return saved;
+  },
+
+  /**
+   * Attach each memory's most recently visited history pages and candidate
+   * domains, newest first.
+   *
+   * Domains come from all of the memory's pages, without "www.",
+   * deduplicated, and without {@link isExcludedDomain} domains.
+   *
+   * @param {Array<object>} memories - Memory objects
+   * @returns {Promise<Array<{memory: object, pages: Array<object>, domains: string[]}>>}
+   *   Memories in the same order, each with at most
+   *   {@link MAX_NUM_PAGES_PER_DIGEST_MEMORY} pages and
+   *   {@link MAX_NUM_CANDIDATE_DOMAINS_PER_DIGEST_MEMORY} domains.
+   */
+  async _attachPagesToMemories(memories) {
+    const pagesByHash = await lazy.resolveUrlsForMemories(memories);
+    return memories.map(memory => {
+      const pages = lazy
+        .getHistorySourceIdsFromMemory(memory)
+        .map(urlHash => pagesByHash.get(urlHash))
+        .filter(Boolean)
+        .toSorted((a, b) => b.lastVisitDate - a.lastVisitDate);
+
+      // Domains are unique but sorted by the first time each appears in the original
+      // pages array, meaning more recently visited domains are higher in the list.
+      const domains = [
+        ...new Set(
+          pages
+            .map(({ url }) => normalizeDomain(url))
+            .filter(domain => domain && !isExcludedDomain(domain))
+        ),
+      ];
+      return {
+        memory,
+        pages: pages.slice(0, MAX_NUM_PAGES_PER_DIGEST_MEMORY),
+        domains: domains.slice(0, MAX_NUM_CANDIDATE_DOMAINS_PER_DIGEST_MEMORY),
+      };
+    });
+  },
+
+  /**
+   * Attach the text of each memory's {@link MAX_NUM_CHAT_MESSAGES_PER_DIGEST_MEMORY} most recent user chat messages, newest
+   * first, Messages are flattened to one line and truncated to
+   * {@link MESSAGE_LENGTH_THRESHOLD}.
+   *
+   * @param {Array<{memory: object}>} memories - Memory objects
+   * @returns {Promise<Array<{memory: object, chatMessages: string[]}>>}
+   *   Memories in the same order, each with at most
+   *   {@link MAX_NUM_CHAT_MESSAGES_PER_DIGEST_MEMORY} messages attached.
+   */
+  async _attachChatsToMemories(memories) {
+    const conversationIdsPerMemory = memories.map(({ memory }) =>
+      lazy.getConversationSourceIdsFromMemory(memory)
+    );
+    const conversationsById = new Map(
+      (
+        await lazy.getConversationsById([
+          ...new Set(conversationIdsPerMemory.flat()),
+        ])
+      ).map(conversation => [conversation.id, conversation])
+    );
+    return memories.map((entry, index) => ({
+      ...entry,
+      chatMessages: conversationIdsPerMemory[index]
+        .flatMap(id => conversationsById.get(id)?.messages ?? [])
+        .filter(
+          message =>
+            message.role === lazy.MESSAGE_ROLE.USER &&
+            message.isActiveBranch &&
+            typeof message.content?.body === "string" &&
+            message.content.body.trim()
+        )
+        .toSorted((a, b) => b.createdDate - a.createdDate)
+        .slice(0, MAX_NUM_CHAT_MESSAGES_PER_DIGEST_MEMORY)
+        .map(message =>
+          message.content.body
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, lazy.MESSAGE_LENGTH_THRESHOLD)
+        ),
+    }));
+  },
+
+  /**
+   * Build the user prompt section for one memory.
+   *
+   * @param {object} entry
+   * @param {object} entry.memory - Single memory object
+   * @param {Array<object>} [entry.pages] - From
+   *   {@link DigestManager._attachPagesToMemories}.
+   * @param {string[]} [entry.domains] - From
+   *   {@link DigestManager._attachPagesToMemories}.
+   * @param {string[]} [entry.chatMessages] - From
+   *   {@link DigestManager._attachChatsToMemories}.
+   * @param {number} index - Position of the memory in the prompt.
+   * @returns {string}
+   */
+  _buildMemoryInputBlock(
+    { memory, pages = [], domains = [], chatMessages = [] },
+    index
+  ) {
+    const lines = [
+      "-------------------------",
+      `Memory ID: ${index}`,
+      `Memory Summary: ${memory.memory_summary}`,
+      `Memory Reasoning: ${memory.reasoning ?? ""}`,
+    ];
+    if (pages.length) {
+      lines.push(
+        "Web Pages:",
+        ...pages.map(
+          ({ title }) => `  - ${lazy.sanitizeUntrustedContent(title)}`
+        )
+      );
+    }
+    if (chatMessages.length) {
+      lines.push(
+        "Chat Messages:",
+        ...chatMessages.map(message => `  - ${message}`)
+      );
+    }
+    if (domains.length) {
+      lines.push("Domains:", ...domains.map(domain => `  - ${domain}`));
+    }
+    return lines.join("\n");
+  },
+
+  /**
+   * Return the strongest live, non-sensitive memories tagged with an intent in
+   * {@link DIGEST_MEMORY_INTENTS} that do not back an enabled or disabled
+   * digest.
+   *
+   * @param {object} [options]
+   * @param {number} [options.limit] - Maximum memories to return.
+   * @returns {Promise<Array<object>>} Memories, by descending strength.
+   */
+  async _getDigestCandidateMemories({
+    limit = MAX_NUM_MEMORIES_FOR_DIGEST_SUGGESTIONS,
+  } = {}) {
+    const memories = await lazy.MemoriesManager.getMemoriesByAttribute([
+      {
+        field: "sensitivity_category",
+        comparator: lazy.MEMORY_FILTER_COMPARATOR.EQUAL_TO,
+        value: lazy.MEMORY_SENSITIVITY_CATEGORY_NOT_SENSITIVE,
+      },
+      {
+        field: "tags",
+        comparator: lazy.MEMORY_FILTER_COMPARATOR.SOME,
+        value: lazy.DIGEST_MEMORY_INTENTS.map(intent => `intent:${intent}`),
+      },
+    ]);
+    const excludedMemoryIds = new Set(
+      (
+        await this.getDigests({
+          attributeFilters: [
+            {
+              field: "status",
+              comparator: lazy.MEMORY_FILTER_COMPARATOR.IN,
+              value: [lazy.DIGEST_STATUS.ENABLED, lazy.DIGEST_STATUS.DISABLED],
+            },
+          ],
+        })
+      ).map(digest => digest.memory_id)
+    );
+    return memories
+      .filter(memory => !excludedMemoryIds.has(memory.id))
+      .toSorted((a, b) => b.strength - a.strength)
+      .slice(0, limit);
+  },
+};

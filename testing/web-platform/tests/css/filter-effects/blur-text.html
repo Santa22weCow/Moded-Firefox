@@ -1,0 +1,18 @@
+<!DOCTYPE html>
+<html>
+<title>Blur text</title>
+<link rel="help" href="https://drafts.fxtf.org/filter-effects/#funcdef-filter-blur">
+<link rel="match" href="blur-text-ref.html">
+<link rel="stylesheet" href="/fonts/ahem.css">
+<style>
+  p {
+    font: 25px/1 Ahem;
+    max-inline-size: 20ch;
+  }
+  span {
+    filter: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg'><filter id='blur'><feGaussianBlur stdDeviation='4' /></filter></svg>#blur");
+  }
+</style>
+<body>
+<p><span>Lorem ipsum dolor sit amet, consectetur adipiscing elit. Mauris ac diam risus. Aenean condimentum velit in arcu gravida, vel placerat nibh eleifend. Phasellus purus dolor, interdum sed quam vel, auctor pretium odio.</span></p>
+</body>

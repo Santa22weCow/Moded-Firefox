@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html>
+<head><meta charset="utf-8"></head>
+<body>
+<script>
+"use strict";
+
+// Creates element A and waits for its metadata, then reopens this document.
+// A's stalled request keeps this frame's load event pending. A moves into the
+// parent, and element B is created there with the same URL, so B shares A's
+// resource. When B has metadata, A moves into an inactive document, so A
+// suspends its download and B requests the rest of the resource. When the load
+// event fires, it applies `action` and posts A's error code to the parent.
+
+const params = new URLSearchParams(location.search);
+const action = params.get("action");
+const src = params.get("src");
+const SpecialPowers = parent.SpecialPowers;
+const videos = { A: null, B: null };
+let inactive;
+
+function createVideo(doc) {
+  const video = doc.createElement("video");
+  video.preload = "auto";
+  video.muted = true;
+  video.src = src;
+  return video;
+}
+
+function onReloadComplete() {
+  const errorCode = videos.A.error?.code;
+  if (action == "resetB") {
+    videos.B.removeAttribute("src");
+    videos.B.load();
+  } else {
+    const name = action == "dropA" ? "A" : "B";
+    inactive.adoptNode(videos[name]);
+    videos[name] = null;
+  }
+  // Spin the event loop between collections so pending tasks release the
+  // dropped element.
+  for (let i = 0; i < 8; i++) {
+    const xhr = new XMLHttpRequest();
+    xhr.open("GET", "bug2079058.sjs?ping", false);
+    xhr.send();
+    SpecialPowers.forceGC();
+    SpecialPowers.forceCC();
+  }
+  parent.postMessage({ type: "load-fired", errorCode }, "*");
+}
+
+function reopenDocument() {
+  document.open();
+  window.addEventListener("load", onReloadComplete, { capture: true, once: true });
+  inactive = document.implementation.createHTMLDocument("");
+  parent.document.adoptNode(videos.A);
+  videos.B = createVideo(parent.document);
+  videos.B.addEventListener(
+    "loadedmetadata",
+    () => inactive.adoptNode(videos.A),
+    { once: true }
+  );
+}
+
+window.addEventListener("load", () => {
+  setTimeout(() => {
+    videos.A = createVideo(document);
+    videos.A.addEventListener(
+      "loadedmetadata",
+      () => setTimeout(reopenDocument, 0),
+      { once: true }
+    );
+  }, 0);
+}, { once: true });
+</script>
+</body>
+</html>

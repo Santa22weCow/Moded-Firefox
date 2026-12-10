@@ -1,0 +1,207 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+package org.mozilla.fenix.ui
+
+import androidx.compose.ui.test.junit4.v2.AndroidComposeTestRule as AndroidComposeTestRuleV2
+import org.junit.Rule
+import org.junit.Test
+import org.mozilla.fenix.helpers.AppAndSystemHelper.isDefaultPinnedShortcutsOnHomepage
+import org.mozilla.fenix.helpers.AppAndSystemHelper.openAppFromExternalLink
+import org.mozilla.fenix.helpers.Constants.defaultPinnedShortcutTitles
+import org.mozilla.fenix.helpers.FenixTestRule
+import org.mozilla.fenix.helpers.HomeActivityIntentTestRule
+import org.mozilla.fenix.helpers.RetryTestRule
+import org.mozilla.fenix.helpers.RetryableComposeTestRule
+import org.mozilla.fenix.helpers.TestAssetHelper.getGenericAsset
+import org.mozilla.fenix.helpers.TestHelper.exitMenu
+import org.mozilla.fenix.helpers.TestHelper.mDevice
+import org.mozilla.fenix.helpers.perf.DetectMemoryLeaksRule
+import org.mozilla.fenix.ui.robots.browserScreen
+import org.mozilla.fenix.ui.robots.homeScreen
+import org.mozilla.fenix.ui.robots.navigationToolbar
+
+/** Tests for verifying the Homepage settings menu */
+class SettingsHomepageTest {
+    @get:Rule(order = 0) val fenixTestRule: FenixTestRule = FenixTestRule()
+
+    private val mockWebServer
+        get() = fenixTestRule.mockWebServer
+
+    @get:Rule(order = 1) val retryTestRule = RetryTestRule(3)
+
+    @get:Rule(order = 2)
+    val retryableComposeTestRule = RetryableComposeTestRule {
+        AndroidComposeTestRuleV2(HomeActivityIntentTestRule.withDefaultSettingsOverrides()) { it.activity }
+    }
+
+    private val composeTestRule
+        get() = retryableComposeTestRule.current
+
+    @get:Rule(order = 3) val memoryLeaksRule = DetectMemoryLeaksRule(composeTestRule = { composeTestRule })
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1564843
+    @Test
+    fun verifyHomepageSettingsTest() {
+        homeScreen(composeTestRule) {}
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {
+                verifyHomePageView()
+            }
+    }
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1564859
+    @Test
+    fun verifyShortcutOptionTest() {
+        val genericURL = mockWebServer.getGenericAsset(1)
+
+        homeScreen(composeTestRule) {
+                if (isDefaultPinnedShortcutsOnHomepage()) {
+                    defaultPinnedShortcutTitles.forEach { item ->
+                        verifyExistingTopSitesTabs(item)
+                    }
+                }
+            }
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {
+                clickShortcutsButton()
+            }
+            .goBack {}
+            .goBack(composeTestRule) {
+                defaultPinnedShortcutTitles.forEach { item ->
+                    verifyNotExistingTopSiteItem(item)
+                }
+            }
+        // Disabling the "Shortcuts" homepage setting option should remove the "Add to shortcuts" from main menu option
+        navigationToolbar(composeTestRule) {}
+            .enterURLAndEnterToBrowser(genericURL.url) {}
+            .openThreeDotMenu {
+                clickTheMoreButton()
+                verifyAddToShortcutsButton(isDisplayed = false)
+            }
+    }
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1565003
+    @Test
+    fun verifyRecentlyVisitedOptionTest() {
+        composeTestRule.activityRule.applySettingsExceptions {
+            it.isRecentTabsFeatureEnabled = false
+        }
+        val genericURL = mockWebServer.getGenericAsset(1)
+
+        navigationToolbar(composeTestRule) {}
+            .enterURLAndEnterToBrowser(genericURL.url) {}
+            .goToHomescreen {
+                verifyRecentlyVisitedSectionIsDisplayed(true)
+            }
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {
+                clickRecentlyVisited()
+            }
+            .goBack {}
+            .goBack(composeTestRule) {
+                verifyRecentlyVisitedSectionIsDisplayed(false)
+            }
+    }
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1569843
+    @Test
+    fun verifyOpeningScreenAfterLaunchingExternalLinkTest() {
+        val genericPage = mockWebServer.getGenericAsset(1)
+
+        homeScreen(composeTestRule) {}
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {
+                clickOpeningScreenOption("Homepage")
+            }
+            .goBackToHomeScreen(composeTestRule) {}
+
+        composeTestRule.activityRule.applySettingsExceptions {
+            it.isTermsOfServiceAccepted = true
+
+            with(composeTestRule.activityRule) {
+                finishActivity()
+                mDevice.waitForIdle()
+                openAppFromExternalLink(composeTestRule, genericPage.url.toString())
+            }
+        }
+
+        browserScreen(composeTestRule) {
+            verifyPageContent(genericPage.content)
+        }
+    }
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1676355
+    @Test
+    fun verifyTheWallpapersMenuUI() {
+        homeScreen(retryableComposeTestRule.current) {}
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {}
+            .clickWallpapersMenuOption {
+                verifyTheWallpapersSettingsPageHeader()
+                verifyClassicFirefoxSection(retryableComposeTestRule.current)
+                verifyGradientWallpaperIsDisplayed(retryableComposeTestRule.current)
+                verifySolidWallpaperIsDisplayed(retryableComposeTestRule.current)
+            }
+    }
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/1676359
+    @Test
+    fun verifyWallpaperChangeFunctionalityTest() {
+        homeScreen(retryableComposeTestRule.current) {}
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {}
+            .clickWallpapersMenuOption {
+                verifyGradientWallpaperIsSelected(retryableComposeTestRule.current)
+                verifySolidWallpaperIsNotSelected(retryableComposeTestRule.current)
+                clickTheSolidWallpaper(retryableComposeTestRule.current)
+                verifySolidWallpaperIsSelected(retryableComposeTestRule.current)
+                verifyGradientWallpaperIsNotSelected(retryableComposeTestRule.current)
+            }
+            .goBack {}
+            .goBack(retryableComposeTestRule.current) {
+                exitMenu()
+                verifySolidWallpaperApplied(retryableComposeTestRule.current)
+            }
+    }
+
+    // TestRail link: https://mozilla.testrail.io/index.php?/cases/view/3375726
+    @Test
+    fun verifyGradientWallpaperBackgroundAdaptation() {
+        homeScreen(retryableComposeTestRule.current) {}
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openHomepageSubMenu {}
+            .clickWallpapersMenuOption {
+                verifyGradientWallpaperIsSelected(retryableComposeTestRule.current)
+            }
+            .goBack {}
+            .goBack(retryableComposeTestRule.current) {
+                exitMenu()
+                verifyGradientWallpaperApplied(retryableComposeTestRule.current)
+            }
+
+        homeScreen(retryableComposeTestRule.current) {}
+            .openThreeDotMenu {}
+            .clickSettingsButton {}
+            .openCustomizeSubMenu {
+                selectDarkMode()
+            }
+            .goBack {}
+            .goBack(retryableComposeTestRule.current) {
+                verifyGradientWallpaperApplied(retryableComposeTestRule.current)
+            }
+            .togglePrivateBrowsingMode()
+
+        homeScreen(retryableComposeTestRule.current) {
+            verifyPrivateModeBackgroundApplied(retryableComposeTestRule.current)
+        }
+    }
+}

@@ -1,0 +1,216 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+@import "chrome://browser/skin/downloads/progressmeter.css";
+@import "chrome://browser/skin/downloads/download-blockedStates.css";
+
+/*** Panel and outer controls ***/
+
+#downloadsHistory {
+  border: 0;
+}
+
+#downloadsListBox {
+  background: transparent;
+  color: inherit;
+  appearance: none;
+  border: 0;
+  margin: 0;
+  /* We have an explicit width set by l10n, but we still want to fill our
+   * container if it's wider. */
+  min-width: 100%;
+}
+
+@media not (prefers-contrast) {
+  #downloadsListBox[disabled] {
+    opacity: var(--opacity-deemphasized-strong) !important;
+  }
+}
+
+@media (prefers-contrast) {
+  #downloadsListBox[disabled] {
+    color: GrayText;
+  }
+}
+
+#emptyDownloads {
+  /* Match the spacing of the downloads footer */
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding: 1.5em 8px 2.1em;
+  margin: 0;
+  pointer-events: none;
+}
+
+#downloadsListBox > richlistitem {
+  /* Leave space for the 32x32 icon with 16px vertical padding, and/or
+   * the text in the item, with the same padding, whichever is bigger: */
+  min-height: max(48px, calc(16px + 2em));
+  padding-inline-end: var(--space-xsmall);
+  margin: 0 0 var(--space-small);
+  border-radius: var(--border-radius-medium);
+  background: transparent;
+  color: inherit;
+}
+
+.downloadMainArea {
+  padding-block: var(--space-small);
+  padding-inline-start: var(--space-xsmall);
+  border-radius: var(--border-radius-small);
+}
+
+#downloadsListBox > richlistitem[state="1"][exists].hoveringMainArea:hover,
+#downloadsListBox > richlistitem.openWhenFinished.hoveringMainArea:hover,
+#downloadsListBox > richlistitem[verdict]:hover,
+#downloadsListBox > richlistitem.openWhenFinished:hover,
+.downloadsPanelFooterButton:hover {
+  color: var(--button-text-color-ghost-hover);
+  background-color: var(--button-background-color-ghost-hover);
+}
+
+#downloadsListBox > richlistitem[state="1"][exists].hoveringMainArea:hover:active,
+#downloadsListBox > richlistitem.openWhenFinished.hoveringMainArea:hover:active,
+#downloadsListBox > richlistitem[verdict]:hover:active,
+.downloadsPanelFooterButton[open="true"] {
+  color: var(--button-text-color-ghost-active);
+  background-color: var(--button-background-color-ghost-active);
+}
+
+#downloadsListBox:focus-visible > richlistitem[selected],
+#downloadsListBox[force-focus-visible]:focus > richlistitem[selected],
+#downloadsSummary:focus-visible,
+.downloadsPanelFooterButton:focus-visible {
+  outline: var(--focus-outline);
+  outline-offset: var(--focus-outline-inset);
+}
+
+#downloadsListBox > richlistitem[verdict="Insecure"] .downloadDetails,
+#downloadsListBox > richlistitem[verdict="Malware"] .downloadDetails {
+  color: var(--text-color-error);
+  /* The details text usually gets an opacity reduction, but for the error
+     states we disable that, because it would reduce the contrast too much. */
+  opacity: inherit;
+}
+
+.downloadTypeIcon {
+  margin-inline-end: 0.7em;
+  width: var(--size-item-large);
+  height: var(--size-item-large);
+}
+
+#downloadsSummary {
+  background: var(--panel-footer-background-color);
+  color: var(--panel-footer-text-color);
+  border-top: 1px solid var(--panel-separator-color);
+  /* Reserve the same space as the button and separator in download items. */
+  /* stylelint-disable-next-line stylelint-plugin-mozilla/use-design-tokens */
+  padding-inline-end: 59px;
+  -moz-user-focus: normal;
+  min-height: var(--downloads-item-height);
+}
+
+#downloadsSummary > .downloadTypeIcon {
+  list-style-image: url("chrome://browser/skin/downloads/download-summary.svg");
+}
+
+#downloadsSummaryDescription {
+  color: var(--link-color);
+}
+
+/*** List items and similar elements in the summary ***/
+#downloadsListBox > richlistitem:last-child {
+  margin-bottom: 0;
+}
+
+#downloadsSummaryDescription,
+.downloadTarget {
+  margin: 0;
+}
+
+#downloadsSummaryDetails,
+.downloadDetails {
+  font-size: var(--font-size-small);
+  opacity: var(--opacity-deemphasized-strong);
+  margin: var(--space-xsmall) 0 0;
+}
+
+/* When hovering the mouse pointer over the item, instead of the normal message
+   we display a more detailed one. For blocked downloads the entire area shows
+   the hover message, for other downloads only the main area does. */
+#downloadsListBox > richlistitem[verdict]:hover > .downloadMainArea > .downloadContainer > .downloadDetailsNormal,
+#downloadsListBox > richlistitem[verdict]:not(:hover) > .downloadMainArea > .downloadContainer > .downloadDetailsHover,
+.downloadMainArea:hover > .downloadContainer > .downloadDetailsNormal,
+#downloadsListBox > richlistitem:not([verdict]) > .downloadMainArea:not(:hover) > .downloadContainer > .downloadDetailsHover {
+  display: none;
+}
+
+/* When hovering the action button in particular, instead of the usual hover
+   message we display the command associated with the button. */
+#downloadsListBox > richlistitem.downloadHoveringButton > .downloadMainArea > .downloadContainer > .downloadDetailsNormal,
+#downloadsListBox > richlistitem.downloadHoveringButton > .downloadMainArea > .downloadContainer > .downloadDetailsHover,
+#downloadsListBox > richlistitem:not(.downloadHoveringButton) > .downloadMainArea > .downloadContainer > .downloadDetailsButtonHover {
+  display: none;
+}
+
+/*** Button and button icons ***/
+
+.downloadButton::part(button) {
+  min-width: var(--size-item-large);
+  height: var(--size-item-large);
+  margin: 0;
+  margin-inline-start: var(--space-xsmall);
+}
+
+.downloadButton[flip-for-rtl]:-moz-locale-dir(rtl)::part(button) {
+  transform: scaleX(-1);
+}
+
+/*** Blocked subview ***/
+#downloadsPanel-blockedSubview-title {
+  font-weight: var(--font-weight-heading);
+}
+
+#downloadsPanel-blockedSubview-buttons {
+  margin-block-start: var(--space-large);
+  justify-content: flex-start;
+}
+
+#downloadsPanel-blockedSubview-details1,
+#downloadsPanel-blockedSubview-details2 {
+  color: var(--text-color-deemphasized);
+  margin-block-end: 0;
+}
+
+#downloadsPanel-blockedSubview {
+  padding: var(--space-small);
+
+  .subviewbutton-back {
+    padding: var(--space-small);
+  }
+
+  > .panel-view-body-unscrollable {
+    padding: var(--space-small);
+  }
+}
+
+/*** Toolbarseparator ***/
+#downloadsFooterButtons > toolbarseparator {
+  margin-inline: 0;
+}
+
+/*** Delete files in private browsing subview ***/
+#downloadsPanel-mainView[showing-private-browsing-choice] > .panel-view-body-unscrollable > #downloadsListBox > richlistitem {
+  display: none;
+}
+
+#downloadsPanel-privateBrowsing {
+  padding-inline-start: var(--space-medium);
+}
+
+#downloadsPanel-privateBrowsing > .panel-header {
+  text-align: start;
+}
+
+#downloadsPanel-privateBrowsing > toolbarseparator {
+  display: none;
+}

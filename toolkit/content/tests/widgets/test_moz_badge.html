@@ -1,0 +1,94 @@
+<!doctype html>
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <title>MozBadge tests</title>
+    <script src="chrome://mochikit/content/tests/SimpleTest/SimpleTest.js"></script>
+    <script src="chrome://mochikit/content/tests/SimpleTest/EventUtils.js"></script>
+    <link
+      rel="stylesheet"
+      href="chrome://mochikit/content/tests/SimpleTest/test.css"
+    />
+    <link rel="stylesheet" href="chrome://global/skin/in-content/common.css" />
+    <link rel="localization" href="toolkit/global/mozBadge.ftl" />
+    <script
+      type="module"
+      src="chrome://global/content/elements/moz-badge.mjs"
+    ></script>
+  </head>
+  <body>
+    <p id="display"></p>
+    <div id="content">
+      <moz-badge
+        id="mozBadge1"
+        label="Beta"
+        l10nId="Beta"
+        iconSrc="chrome://global/skin/icons/info.svg"
+      ></moz-badge>
+      <moz-badge
+        id="mozBadge2"
+        label="Beta"
+        l10nId="Beta"
+        title="Beta experiment"
+      ></moz-badge>
+    </div>
+    <script>
+      add_task(async function test_badge_icon() {
+        const mozBadge = document.querySelector("#mozBadge1");
+        ok(mozBadge, "moz-badge component is rendered.");
+        const label = mozBadge.shadowRoot.querySelector(".moz-badge-label");
+        ok(label, "Label is appearing");
+        is(label.textContent.trim(), "Beta", "Label text is set");
+        const icon = mozBadge.shadowRoot.querySelector(".moz-badge-icon");
+        const iconUrl = icon.src;
+        ok(iconUrl.includes("info.svg"), "Badge icon is appearing");
+        const iconRole = icon.getAttribute("role");
+        is(iconRole, "presentation", "Badge icon has the correct role");
+      });
+      add_task(async function test_badge_tooltip() {
+        const mozBadge = document.querySelector("#mozBadge2");
+        ok(mozBadge, "moz-badge component is rendered.");
+        const tooltip = mozBadge.title;
+        ok(tooltip, "Tooltip content is populated");
+        is(tooltip, "Beta experiment", "Tooltip content is correct");
+      });
+      add_task(async function test_label_after_translation() {
+        const mozBadge = document.createElement("moz-badge");
+        mozBadge.type = "new";
+        document.getElementById("content").append(mozBadge);
+        await mozBadge.updateComplete;
+        const getLabel = () =>
+          mozBadge.shadowRoot.querySelector(".moz-badge-label");
+        await SimpleTest.promiseWaitForCondition(
+          () => getLabel().textContent.trim(),
+          "Waiting for the default label to be translated"
+        );
+        is(getLabel().textContent.trim(), "NEW", "Default label is shown");
+
+        mozBadge.label = "Custom";
+        await mozBadge.updateComplete;
+        is(getLabel().textContent.trim(), "Custom", "Custom label is shown");
+        ok(
+          !getLabel().hasAttribute("data-l10n-id"),
+          "Custom label isn't localized"
+        );
+
+        mozBadge.label = "";
+        await mozBadge.updateComplete;
+        await SimpleTest.promiseWaitForCondition(
+          () => getLabel().textContent.trim() == "NEW",
+          "Waiting for the default label to be translated again"
+        );
+
+        mozBadge.label = "Custom 2";
+        await mozBadge.updateComplete;
+        is(
+          getLabel().textContent.trim(),
+          "Custom 2",
+          "Custom label is shown again"
+        );
+        mozBadge.remove();
+      });
+    </script>
+  </body>
+</html>

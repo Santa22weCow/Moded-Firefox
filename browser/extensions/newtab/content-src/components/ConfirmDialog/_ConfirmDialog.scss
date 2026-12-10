@@ -1,0 +1,40 @@
+.confirmation-dialog {
+  border: var(--border-width) solid var(--dialog-border-color);
+  border-radius: var(--dialog-border-radius);
+  padding: 0;
+  width: 400px;
+  box-shadow: var(--dialog-box-shadow);
+  background-color: var(--dialog-background-color);
+
+  &::backdrop {
+    background: var(--newtab-overlay-color);
+  }
+
+  section {
+    margin: 0;
+  }
+
+  .modal-message {
+    display: flex;
+    padding: var(--space-large);
+    padding-block-end: 0;
+
+    p {
+      margin: 0;
+      margin-block-end: var(--space-large);
+
+      &:first-child {
+        font-weight: var(--font-weight-semibold);
+      }
+    }
+  }
+
+  .button-group {
+    border: 0;
+    padding: var(--space-large);
+  }
+
+  .icon {
+    margin-inline-end: var(--space-large);
+  }
+}

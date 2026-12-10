@@ -1,0 +1,141 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this file,
+ * You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+.solitaire {
+  @include widget-base-style;
+
+  &.medium-widget {
+    grid-row: span 2;
+  }
+
+  &.large-widget {
+    grid-row: span 4;
+  }
+}
+
+.solitaire-title-wrapper {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  margin-block-end: var(--space-xsmall);
+
+  &[hidden] {
+    display: none;
+  }
+}
+
+.solitaire-badge-title-wrapper {
+  align-items: center;
+  display: flex;
+  gap: var(--space-small);
+  min-inline-size: 0;
+}
+
+// Keep this at the top level so the High Contrast Mode override below applies.
+.solitaire-new-badge {
+  flex: none;
+  background-color: var(--badge-background-color-filled);
+  border-radius: var(--badge-border-radius);
+  text-transform: uppercase;
+
+  --badge-padding-block: 1px;
+  --badge-padding-inline: var(--space-small);
+
+  @media (forced-colors: none) {
+    --badge-background-color-filled: var(--color-green-40);
+  }
+  --badge-text-color: var(--badge-text-color-filled);
+
+  @media (forced-colors: none) {
+    --badge-border-color: transparent;
+  }
+}
+
+// Keep the badge readable in High Contrast Mode by using the system accent.
+@media (forced-colors) {
+  .solitaire-new-badge {
+    --badge-background-color-filled: AccentColor;
+  }
+}
+
+.solitaire-context-menu-wrapper {
+  opacity: 0;
+  pointer-events: none;
+}
+
+.solitaire:hover,
+.solitaire:focus-within {
+  .solitaire-context-menu-wrapper {
+    opacity: 1;
+    pointer-events: auto;
+  }
+}
+
+.solitaire-dialog {
+  position: relative;
+  inset: auto;
+  margin: 0;
+  padding: 0;
+  border: none;
+  background: none;
+  color: inherit;
+  inline-size: 100%;
+  max-inline-size: none;
+  max-block-size: none;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: var(--space-small);
+  min-block-size: 0;
+  overflow: hidden;
+
+  &:modal {
+    position: fixed;
+    inset: 0;
+    margin: auto;
+    flex: none;
+    inline-size: fit-content;
+    block-size: fit-content;
+    padding: var(--space-large);
+    background: var(--newtab-background-color-secondary);
+    border: var(--border-width) solid var(--dialog-border-color);
+    border-radius: var(--border-radius-large);
+    box-shadow: var(--box-shadow-level-4);
+
+    .solitaire-frame {
+      /* Unitless so aspect-ratio can use them directly; multiply by 1px for a length. */
+      --solitaire-game-ratio-width: 1008;
+      --solitaire-game-ratio-height: 616;
+
+      flex: none;
+      block-size: auto;
+      aspect-ratio: var(--solitaire-game-ratio-width) / var(--solitaire-game-ratio-height);
+      /* stylelint-disable stylelint-plugin-mozilla/use-design-tokens */
+      /* Show the game at its full size, but shrink it to fit the window's
+       * width or height, leaving 5rem for the dialog's padding and close button. */
+      inline-size: min(
+        var(--solitaire-game-ratio-width) * 1px,
+        90vw,
+        (90vh - 5rem) * var(--solitaire-game-ratio-width) / var(--solitaire-game-ratio-height)
+      );
+      min-inline-size: min(var(--solitaire-game-ratio-width) * 0.5px, 90vw);
+      /* stylelint-enable stylelint-plugin-mozilla/use-design-tokens */
+    }
+  }
+
+  &::backdrop {
+    background: var(--newtab-overlay-color);
+  }
+}
+
+.solitaire-dialog-close {
+  align-self: flex-end;
+}
+
+.solitaire-frame {
+  flex: 1;
+  min-block-size: 0;
+  width: 100%;
+  border: none;
+}

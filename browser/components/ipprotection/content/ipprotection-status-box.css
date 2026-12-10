@@ -1,0 +1,133 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at https://mozilla.org/MPL/2.0/. */
+
+@import "chrome://global/skin/global.css";
+
+.connected {
+  ::slotted([slot="image"]) {
+    -moz-context-properties: fill;
+    fill: var(--icon-color-success);
+  }
+}
+
+.paused {
+  ::slotted([slot="image"]) {
+    -moz-context-properties: fill;
+    fill: var(--icon-color);
+  }
+}
+
+.connecting {
+  ::slotted([slot="image"]) {
+    -moz-context-properties: fill;
+    fill: var(--icon-color);
+  }
+}
+
+.network-error {
+  ::slotted([slot="image"]) {
+    -moz-context-properties: fill;
+    fill: var(--icon-color-information);
+  }
+}
+
+.generic-error {
+  ::slotted([slot="image"]) {
+    -moz-context-properties: fill;
+    fill: var(--icon-color-critical);
+  }
+}
+
+#content-container,
+#site-rule-status-container {
+  border-radius: var(--border-radius-medium);
+}
+
+#content-container:not(.has-site-rule),
+#site-rule-status-container {
+  background-color: var(--promo-background-color-vibrant);
+
+  @media (prefers-contrast) {
+    background-color: var(--background-color-box);
+  }
+}
+
+#content-container {
+  border: var(--border-width) solid var(--border-color-deemphasized);
+}
+
+#status-content {
+  display: flex;
+  flex-direction: column;
+  padding: 0 var(--space-medium) var(--space-medium);
+}
+
+#site-rule-status-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-medium);
+  padding: var(--space-medium);
+  margin: var(--space-xsmall);
+  margin-block-end: 0;
+  border: var(--border-width) solid var(--border-color-transparent);
+
+  > .icon {
+    height: var(--icon-size-xlarge);
+    width: var(--icon-size-xlarge);
+    -moz-context-properties: fill;
+    fill: var(--icon-color-success);
+  }
+}
+
+#site-rule-status-text-container {
+  display: flex;
+  flex-direction: column;
+}
+
+#site-rule-description {
+  font-weight: var(--font-weight-semibold);
+}
+
+#header {
+  display: flex;
+  justify-content: space-between;
+  gap: var(--space-medium);
+  min-block-size: var(--icon-size-xlarge);
+  padding: var(--space-medium) var(--space-medium) 0;
+}
+
+#title {
+  font-size: inherit;
+  font-weight: var(--font-weight-semibold);
+  padding-bottom: var(--space-xsmall);
+  margin: 0 var(--space-xsmall);
+}
+
+#description {
+  color: var(--text-color-deemphasized);
+  margin-inline: var(--space-xsmall);
+}
+
+#content {
+  display: flex;
+  flex-direction: column;
+}
+
+::slotted([slot="content"]) {
+  border-top: var(--border-width) solid var(--border-color-deemphasized);
+  margin-top: var(--space-large);
+}
+
+::slotted([slot="image"]) {
+  display: block;
+  height: var(--icon-size-xlarge);
+  width: var(--icon-size-xlarge);
+}
+
+::slotted([slot="action"]) {
+  margin-block-start: var(--space-small);
+  --button-padding: var(--space-medium);
+  width: 100%;
+}

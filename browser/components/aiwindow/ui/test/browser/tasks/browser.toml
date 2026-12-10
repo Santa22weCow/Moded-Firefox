@@ -1,0 +1,29 @@
+# Agent task monitor toolbar, panel and chat command tests.
+[DEFAULT]
+support-files = [
+  "head.js",
+  "../head-common.js",
+]
+
+["browser_aiwindow_agentui_command.js"]
+
+["browser_tasks_monitor_attention.js"]
+
+["browser_tasks_monitor_button.js"]
+
+["browser_tasks_monitor_chat_confirmation.js"]
+
+["browser_tasks_monitor_groups.js"]
+support-files = [
+  "test_monitors_display_page.html",
+  "test_monitors_display.mjs",
+]
+
+["browser_tasks_monitor_panel.js"]
+
+["browser_tasks_monitor_panel_create.js"]
+support-files = [
+  "!/browser/components/aiwindow/ui/test/browser/smartbar/test_context_url_page.html",
+]
+
+["browser_tasks_monitor_panel_rows.js"]

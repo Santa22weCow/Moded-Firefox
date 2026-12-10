@@ -1,0 +1,57 @@
+# Version of this schema
+schema: 1
+
+bugzilla:
+  # Bugzilla product and component for this directory and subdirectories
+  product: Firefox
+  component: PDF Viewer
+
+# Document the source of externally hosted code
+origin:
+
+  # Short name of the package/library
+  name: PDF.js
+
+  description: Portable Document Format (PDF) viewer that is built with HTML5
+
+  # Full URL for the package's homepage/etc
+  # Usually different from repository url
+  url: https://github.com/mozilla/pdf.js
+
+  # Human-readable identifier for this version/release
+  # Generally "version NNN", "tag SSS", "bookmark SSS"
+  release: c1e4e22a2c4e63c7215c2fab4ce43421f28179a4 (2026-12-08T21:58:00Z).
+  revision: c1e4e22a2c4e63c7215c2fab4ce43421f28179a4
+
+  # The package's license, where possible using the mnemonic from
+  # https://spdx.org/licenses/
+  # Multiple licenses can be specified (as a YAML list)
+  # A "LICENSE" file must exist containing the full license text
+  license: Apache-2.0
+
+vendoring:
+  url: https://github.com/mozilla/pdf.js
+  source-hosting: github
+  skip-steps: ['fetch', 'update-moz-build']
+
+  stages:
+    - name: import
+      actions:
+        - action: run-script
+          script: 'update.sh'
+          cwd: '{yaml_dir}'
+          args: ['{revision}']
+
+updatebot:
+    maintainer-phab: "#pdfjs-reviewers"
+    maintainer-bz: cdenizet@mozilla.com
+    fuzzy-query: "'debug | 'opt !san !android !macos !ios"
+    fuzzy-paths:
+      - toolkit/components/pdfjs/test
+      - browser/base/content/test/browser-static
+      - accessible/tests/browser/pdfOutput
+    tasks:
+      - type: vendoring
+        enabled: true
+        frequency: every
+        blocking: 1626408
