@@ -25,7 +25,6 @@ jobs:
       - name: Build Firefox Mods
         env:
           MACH_NO_TERMINAL_FOOTER: '1'
-          MOZ_AUTOMATION: '1'
         run: |
           set -euo pipefail
           test "$(uname -m)" = arm64
@@ -38,7 +37,6 @@ jobs:
           ac_add_options --enable-official-branding
           mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-ff
           CONFIG
-          ./mach --no-interactive bootstrap --application-choice browser --no-system-changes
           ./mach build -j 3
       - name: Package and verify the app
         run: |
