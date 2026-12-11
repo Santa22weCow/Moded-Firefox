@@ -8,6 +8,9 @@ browser.jar:
     content/browser/sidebar/sidebar-bookmark-list.mjs
     content/browser/sidebar/sidebar-bookmarks.html
     content/browser/sidebar/sidebar-bookmarks.mjs
+    content/browser/sidebar/sidebar-custom-bookmarks.css
+    content/browser/sidebar/sidebar-custom-bookmarks.html
+    content/browser/sidebar/sidebar-custom-bookmarks.mjs
     content/browser/sidebar/sidebar-customize.css
     content/browser/sidebar/sidebar-customize.html
     content/browser/sidebar/sidebar-customize.mjs

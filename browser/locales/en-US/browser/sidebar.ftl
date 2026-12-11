@@ -421,3 +421,21 @@ sidebar-widget-hide-sidebar-without-shortcut =
 # this area to pin them.
 sidebar-pins-promo-text-2 =
   .heading = Drag important tabs here to keep them within reach
+
+## Sidebar-only bookmarks
+
+sidebar-custom-bookmarks-manage =
+  .label = Sidebar Bookmarks
+
+sidebar-custom-bookmarks-address = Website address
+
+sidebar-custom-bookmarks-name = Name (optional)
+
+sidebar-custom-bookmarks-add = Add to Sidebar
+
+sidebar-custom-bookmarks-invalid-address = Enter an HTTP or HTTPS address without login details.
+
+# Variables:
+#   $title (string) - The name of the sidebar bookmark.
+sidebar-custom-bookmarks-remove = Remove
+  .aria-label = Remove { $title }

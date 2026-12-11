@@ -1,0 +1,41 @@
+/* This Source Code Form is subject to the terms of the Mozilla Public
+ * License, v. 2.0. If a copy of the MPL was not distributed with this
+ * file, You can obtain one at http://mozilla.org/MPL/2.0/. */
+
+body:has(browser) {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  margin: 0;
+}
+browser {
+  flex: 1;
+  min-width: 0;
+}
+main {
+  padding: 12px;
+}
+form,
+label {
+  display: grid;
+  gap: 6px;
+}
+input {
+  min-width: 0;
+}
+ul {
+  list-style: none;
+  padding: 0;
+}
+li {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+li button:first-child {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

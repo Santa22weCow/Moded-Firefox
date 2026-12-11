@@ -106,6 +106,8 @@ tags = "vertical-tabs"
 
 ["browser_sidebar_expand_on_hover.js"]
 
+["browser_sidebar_custom_bookmarks.js"]
+
 ["browser_sidebar_focus_ring.js"]
 
 ["browser_sidebar_macmenu.js"]

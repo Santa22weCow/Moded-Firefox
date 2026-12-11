@@ -38,6 +38,9 @@ jobs:
           mk_add_options MOZ_OBJDIR=@TOPSRCDIR@/obj-ff
           CONFIG
           ./mach build -j 3
+      - name: Test sidebar bookmarks
+        run: |
+          ./mach mochitest --headless browser/components/sidebar/tests/browser/browser_sidebar_custom_bookmarks.js
       - name: Package and verify the app
         run: |
           set -euo pipefail

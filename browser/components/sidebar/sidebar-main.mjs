@@ -297,7 +297,9 @@ export default class SidebarMain extends MozLitElement {
     if (view === "viewCustomizeSidebar") {
       newButtonAction = this.bottomActions[0];
     } else {
-      newButtonAction = this.getToolsAndExtensions().get(view);
+      newButtonAction = this.getLauncherActions().find(
+        action => action.view === view
+      );
     }
     if (!newButtonAction) {
       // We can't make a button without an action.
@@ -555,7 +557,10 @@ export default class SidebarMain extends MozLitElement {
   }
 
   getLauncherActions() {
-    const actions = [...this.getToolsAndExtensions().values()];
+    const actions = [
+      ...this.getToolsAndExtensions().values(),
+      ...window.SidebarController.getSidebarBookmarkActions(),
+    ];
     if (!window.SidebarController.sidebarVerticalTabsEnabled) {
       return actions;
     }
@@ -728,7 +733,10 @@ export default class SidebarMain extends MozLitElement {
         enabledToolsAndExtensionsCount++;
       }
     }
-    return enabledToolsAndExtensionsCount;
+    return (
+      enabledToolsAndExtensionsCount +
+      window.SidebarController.getSidebarBookmarkActions().length
+    );
   }
 
   isToolsOverflowing() {

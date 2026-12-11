@@ -25,6 +25,11 @@ const toolsNameMap = {
 };
 const EXPAND_ON_HOVER_DEBOUNCE_TIMEOUT_MS = 1000;
 const LAUNCHER_SPLITTER_WIDTH = 4;
+const SIDEBAR_BOOKMARKS_PREF = "sidebar.customBookmarks";
+const SIDEBAR_BOOKMARKS_VIEW = "viewSidebarBookmarksManager";
+const SIDEBAR_BOOKMARK_VIEW_PREFIX = "viewSidebarBookmark-";
+const SIDEBAR_BOOKMARKS_URL =
+  "chrome://browser/content/sidebar/sidebar-custom-bookmarks.html";
 
 var SidebarController = {
   makeSidebar({ elementId, ...rest }, commandID) {
@@ -299,7 +304,133 @@ var SidebarController = {
       });
     }
 
+    if (this.sidebarBookmarksAvailable) {
+      this._sidebars.set(SIDEBAR_BOOKMARKS_VIEW, {
+        url: SIDEBAR_BOOKMARKS_URL,
+        iconUrl: "chrome://global/skin/icons/plus.svg",
+        revampL10nId: "sidebar-custom-bookmarks-manage",
+      });
+      this._registerSidebarBookmarks();
+    }
     return this._sidebars;
+  },
+
+  _onSidebarBookmarksChanged() {
+    if (!this.sidebarBookmarksAvailable) {
+      return;
+    }
+    for (const id of this.sidebars.keys()) {
+      if (id.startsWith(SIDEBAR_BOOKMARK_VIEW_PREFIX)) {
+        this.sidebars.delete(id);
+      }
+    }
+    this._registerSidebarBookmarks();
+    if (
+      this.currentID?.startsWith(SIDEBAR_BOOKMARK_VIEW_PREFIX) &&
+      !this.sidebars.has(this.currentID)
+    ) {
+      this.hide({ dismissPanel: true });
+    }
+    window.dispatchEvent(new CustomEvent("SidebarItemChanged"));
+  },
+
+  getSidebarBookmarkActions() {
+    if (!this.sidebarBookmarksAvailable) {
+      return [];
+    }
+    const actions = [];
+    for (const [view, sidebar] of this.sidebars) {
+      if (
+        view === SIDEBAR_BOOKMARKS_VIEW ||
+        view.startsWith(SIDEBAR_BOOKMARK_VIEW_PREFIX)
+      ) {
+        actions.push({
+          view,
+          iconUrl: sidebar.iconUrl,
+          l10nId: sidebar.revampL10nId,
+          tooltiptext: sidebar.label,
+        });
+      }
+    }
+    return actions;
+  },
+
+  get sidebarBookmarksAvailable() {
+    return (
+      this.sidebarRevampEnabled && !PrivateBrowsingUtils.isWindowPrivate(window)
+    );
+  },
+
+  normalizeSidebarBookmarkURL(value) {
+    try {
+      const url = new URL(value);
+      if (
+        ["https:", "http:"].includes(url.protocol) &&
+        !url.username &&
+        !url.password
+      ) {
+        return url.href;
+      }
+    } catch {
+      // The form handles invalid URLs without navigating.
+    }
+    return null;
+  },
+
+  get sidebarBookmarks() {
+    try {
+      const entries = JSON.parse(
+        Services.prefs.getStringPref(SIDEBAR_BOOKMARKS_PREF, "[]")
+      );
+      return entries.filter(
+        entry =>
+          typeof entry?.id === "string" &&
+          /^[a-f0-9-]{36}$/.test(entry.id) &&
+          typeof entry.title === "string" &&
+          typeof entry.url === "string" &&
+          this.normalizeSidebarBookmarkURL(entry.url)
+      );
+    } catch {
+      return [];
+    }
+  },
+
+  addSidebarBookmark(title, value) {
+    const url = this.normalizeSidebarBookmarkURL(value);
+    if (!this.sidebarBookmarksAvailable || !url) {
+      return;
+    }
+    const id = Services.uuid.generateUUID().toString().slice(1, -1);
+    Services.prefs.setStringPref(
+      SIDEBAR_BOOKMARKS_PREF,
+      JSON.stringify([
+        ...this.sidebarBookmarks,
+        { id, title: title.trim() || new URL(url).hostname, url },
+      ])
+    );
+  },
+
+  removeSidebarBookmark(id) {
+    if (this.sidebarBookmarksAvailable) {
+      Services.prefs.setStringPref(
+        SIDEBAR_BOOKMARKS_PREF,
+        JSON.stringify(this.sidebarBookmarks.filter(entry => entry.id !== id))
+      );
+    }
+  },
+
+  getSidebarBookmarkView(id) {
+    return SIDEBAR_BOOKMARK_VIEW_PREFIX + id;
+  },
+
+  _registerSidebarBookmarks() {
+    for (const { id, title } of this.sidebarBookmarks) {
+      this._sidebars.set(this.getSidebarBookmarkView(id), {
+        url: `${SIDEBAR_BOOKMARKS_URL}?id=${id}`,
+        iconUrl: "chrome://browser/skin/bookmark-hollow.svg",
+        label: title,
+      });
+    }
   },
 
   /**
@@ -534,6 +665,11 @@ var SidebarController = {
       attributeFilter: ["fullscreenNavToolboxHidden"],
     });
     window.addEventListener("shortcutchange", this);
+    this._sidebarBookmarksObserver ??= () => this._onSidebarBookmarksChanged();
+    Services.prefs.addObserver(
+      SIDEBAR_BOOKMARKS_PREF,
+      this._sidebarBookmarksObserver
+    );
     this._state.navToolboxCollapsed = document.documentElement.hasAttribute(
       "fullscreenNavToolboxHidden"
     );
@@ -574,6 +710,7 @@ var SidebarController = {
     for (const [commandID, sidebar] of this.sidebars.entries()) {
       if (
         !Object.hasOwn(sidebar, "extensionId") &&
+        sidebar.menuId &&
         commandID !== "viewCustomizeSidebar" &&
         !currentMenuItems.has(sidebar.menuId)
       ) {
@@ -691,6 +828,10 @@ var SidebarController = {
     // Set a flag to allow us to ignore pref changes while the host document is being unloaded.
     this._uninitializing = true;
     window.removeEventListener("shortcutchange", this);
+    Services.prefs.removeObserver(
+      SIDEBAR_BOOKMARKS_PREF,
+      this._sidebarBookmarksObserver
+    );
     if (this._fullscreenObserver) {
       this._fullscreenObserver.disconnect();
       this._fullscreenObserver = null;
@@ -951,6 +1092,12 @@ var SidebarController = {
     }
     for (const ext of this.getExtensions()) {
       items.push({ view: ext.view, label: ext.tooltiptext ?? "" });
+    }
+    for (const action of this.getSidebarBookmarkActions()) {
+      items.push({
+        view: action.view,
+        label: action.tooltiptext ?? (await resolveLabel(action.l10nId)),
+      });
     }
     const customize = this.sidebars.get("viewCustomizeSidebar");
     if (customize) {

@@ -1,0 +1,45 @@
+<!doctype html>
+<!--
+  This Source Code Form is subject to the terms of the Mozilla Public
+  License, v. 2.0. If a copy of the MPL was not distributed with this
+  file, You can obtain one at http://mozilla.org/MPL/2.0/.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src chrome:; frame-src http: https:; object-src 'none'"
+    />
+    <meta name="color-scheme" content="light dark" />
+    <link rel="localization" href="browser/sidebar.ftl" />
+    <link
+      rel="stylesheet"
+      href="chrome://global/skin/in-content/common.css"
+    />
+    <script type="module" src="sidebar-custom-bookmarks.mjs"></script>
+    <link rel="stylesheet" href="sidebar-custom-bookmarks.css" />
+  </head>
+  <body>
+    <main hidden>
+      <form>
+        <label>
+          <span data-l10n-id="sidebar-custom-bookmarks-address"></span>
+          <input name="address" type="url" required />
+        </label>
+        <label>
+          <span data-l10n-id="sidebar-custom-bookmarks-name"></span>
+          <input name="name" type="text" maxlength="100" />
+        </label>
+        <button data-l10n-id="sidebar-custom-bookmarks-add"></button>
+        <p
+          id="invalid-address"
+          role="alert"
+          hidden
+          data-l10n-id="sidebar-custom-bookmarks-invalid-address"
+        ></p>
+      </form>
+      <ul></ul>
+    </main>
+  </body>
+</html>
