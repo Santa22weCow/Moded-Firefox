@@ -89,7 +89,9 @@ if (controller.sidebarBookmarksAvailable) {
       ({ id }) => id === bookmarkId
     );
     if (bookmark) {
-      openBookmark(bookmark);
+      window.addEventListener("load", () => openBookmark(bookmark), {
+        once: true,
+      });
     }
   } else {
     showManager();

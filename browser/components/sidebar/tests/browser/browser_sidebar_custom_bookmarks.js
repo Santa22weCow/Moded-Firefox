@@ -8,10 +8,12 @@ add_task(async function sidebar_bookmark_opens_beside_the_active_tab() {
     set: [
       ["sidebar.customBookmarks", "[]"],
       ["sidebar.animation.enabled", false],
+      ["sidebar.visibility", "always-show"],
     ],
   });
   registerCleanupFunction(() => SidebarController.hide());
   await SidebarController.promiseInitialized;
+  await SidebarController.waitUntilStable();
 
   const manager = "viewSidebarBookmarksManager";
   const url = "https://example.com/";
@@ -35,7 +37,11 @@ add_task(async function sidebar_bookmark_opens_beside_the_active_tab() {
   Assert.equal(bookmark.url, url, "The address is stored");
   const view = SidebarController.getSidebarBookmarkView(bookmark.id);
 
-  await SidebarController.sidebarMain.updateComplete;
+  await TestUtils.waitForCondition(
+    () =>
+      SidebarController.sidebarMain.shadowRoot.querySelector(`[view="${view}"]`),
+    "Wait for the bookmark button to render"
+  );
   Assert.ok(
     SidebarController.sidebarMain.shadowRoot.querySelector(`[view="${view}"]`),
     "The bookmark has its own launcher button"
