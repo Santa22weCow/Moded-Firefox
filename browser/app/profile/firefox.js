@@ -973,7 +973,7 @@ pref("browser.download.viewableInternally.enabledTypes", "xml,svg,webp,avif,jxl"
 
 // This controls whether the button is automatically shown/hidden depending
 // on whether there are downloads to show.
-pref("browser.download.autohideButton", true);
+pref("browser.download.autohideButton", false);
 
 // Controls whether to open the downloads panel every time a download begins.
 // The first download ever run in a new profile will still open the panel.
@@ -1991,7 +1991,7 @@ pref("browser.topsites.component.enabled", false);
 
 pref("browser.topsites.useRemoteSetting", true);
 // Fetch sponsored Top Sites from Mozilla Tiles Service (Contile)
-pref("browser.topsites.contile.enabled", true);
+pref("browser.topsites.contile.enabled", false);
 pref("browser.topsites.contile.endpoint", "https://contile.services.mozilla.com/v1/tiles");
 
 // Activates preloading of the new tab url.
@@ -3959,7 +3959,7 @@ pref("browser.contextual-services.contextId.rust-component.enabled", true);
 // Pref to block feature callout messages related to IP protection
 pref("browser.ipProtection.blockIPProtectionCallouts", false);
 // Pref to enable the IP protection feature
-pref("browser.ipProtection.enabled", false);
+pref("browser.ipProtection.enabled", true);
 // Pref to track whether the user has opted out of using IP Protection
 pref("browser.ipProtection.optedOut", false);
 // Pref to enable the autoStart feature

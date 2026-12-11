@@ -693,7 +693,7 @@ export const PREFS_CONFIG = new Map([
     "showSponsored",
     {
       title: "User pref for sponsored Pocket content",
-      value: true,
+      value: false,
     },
   ],
   [
@@ -708,7 +708,7 @@ export const PREFS_CONFIG = new Map([
     "showSponsoredTopSites",
     {
       title: "Show sponsored top sites",
-      value: true,
+      value: false,
     },
   ],
   [
@@ -2659,7 +2659,7 @@ export const PREFS_CONFIG = new Map([
     {
       title:
         "'Support Firefox' pref on 'about:settings#home' page. Toggles all sponsored results on and off at the same time",
-      value: true,
+      value: false,
     },
   ],
   [

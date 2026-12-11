@@ -169,23 +169,7 @@ const SUGGEST_PREFS = Object.freeze({
       CA: [null, true],
     },
   },
-  "suggest.quicksuggest.sponsored": {
-    nimbusVariableIfExposedInUi: "quickSuggestSponsoredEnabled",
-    defaultValues: {
-      // US, GB, and EU 3 (DE, FR, IT)
-      DE: [["de"], true],
-      FR: [["fr"], true],
-      GB: [EN_LOCALES, true],
-      IT: [["it"], true],
-      US: [EN_LOCALES, true],
-
-      // EU expansion in 157 (bug 2066294)
-      ...REGION_LOCALE_DEFAULTS_EU_157_BOOLEAN,
-
-      // CA expansion in 162 (bug 2090434)
-      CA: [EN_LOCALES, true],
-    },
-  },
+  "suggest.quicksuggest.sponsored": {},
 
   // Prefs related to individual features
   //
